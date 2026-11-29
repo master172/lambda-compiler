@@ -209,6 +209,50 @@ pub fn lex_line(line: &str, line_num: usize) -> Result<Vec<Token>, LexErrors> {
                     ),
                 });
             }
+            'τ' => {
+                lex_state.start = lex_state.current;
+                lex_state.current += 1;
+                returning_token.push(Token::Tau {
+                    source: SourceLocation::new(
+                        line_num,
+                        lex_state.start,
+                        lex_state.current - lex_state.start,
+                    ),
+                });
+            }
+            'ι' => {
+                lex_state.start = lex_state.current;
+                lex_state.current += 1;
+                returning_token.push(Token::Iota {
+                    source: SourceLocation::new(
+                        line_num,
+                        lex_state.start,
+                        lex_state.current - lex_state.start,
+                    ),
+                });
+            }
+            'ω' => {
+                lex_state.start = lex_state.current;
+                lex_state.current += 1;
+                returning_token.push(Token::Omega {
+                    source: SourceLocation::new(
+                        line_num,
+                        lex_state.start,
+                        lex_state.current - lex_state.start,
+                    ),
+                });
+            }
+            'ρ' => {
+                lex_state.start = lex_state.current;
+                lex_state.current += 1;
+                returning_token.push(Token::Rho {
+                    source: SourceLocation::new(
+                        line_num,
+                        lex_state.start,
+                        lex_state.current - lex_state.start,
+                    ),
+                });
+            }
             '"' => {
                 lex_state.start = lex_state.current;
                 lex_state.current += 1;
@@ -390,7 +434,7 @@ pub fn match_key_word_to_token(
         "omega" => Some(Token::Omega {
             source: SourceLocation::new(line, start, column - start),
         }),
-        "kappa" => Some(Token::Kappa {
+        "iota" => Some(Token::Iota {
             source: SourceLocation::new(line, start, column - start),
         }),
         _ => None,

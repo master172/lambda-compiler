@@ -4,7 +4,7 @@ use crate::{
         Atom::AtomicExpression,
         AtomicASTNode, ExpressionASTNode,
         Expressions::{self, Application},
-        IdentifierASTNode, PhiAbstractionASTNode,
+        IdentifierASTNode, OmegaAbstractionASTNode, PhiAbstractionASTNode,
     },
     semantic_analyser::definitions::SemanticTable,
     tree_evaluator::{helpers::NameGenerator, substitute_expression},
@@ -89,6 +89,24 @@ impl AbstractionReducable for PhiAbstractionASTNode {
 
     fn communication_stream_id(&self) -> Option<i64> {
         Some(self.communication_stream_id)
+    }
+}
+
+impl AbstractionReducable for OmegaAbstractionASTNode {
+    fn expression(&self) -> &Expressions {
+        &self.expression
+    }
+
+    fn expression_mut(&mut self) -> &mut Expressions {
+        &mut self.expression
+    }
+
+    fn identifier(&self) -> &IdentifierASTNode {
+        &self.identifier
+    }
+
+    fn identifier_mut(&mut self) -> &mut IdentifierASTNode {
+        &mut self.identifier
     }
 }
 

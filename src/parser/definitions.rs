@@ -47,6 +47,10 @@ pub enum Expressions {
     Abstraction(AbstractionASTNode),
     PhiAbstraction(PhiAbstractionASTNode),
     PsiAbstraction(PsiAbstractionASTNode),
+    TauAbstraction(TauAbstractionASTNode),
+    OmegaAbstraction(OmegaAbstractionASTNode),
+    IotaAbstraction(IotaAbstractionASTNode),
+    RhoAbstraction(RhoAbstractionASTNode),
     Application(ApplicationASTNode),
 }
 
@@ -66,6 +70,30 @@ pub struct PhiAbstractionASTNode {
 #[derive(Debug, Clone)]
 pub struct PsiAbstractionASTNode {
     pub communication_stream_id: i64,
+}
+
+#[derive(Debug, Clone)]
+pub struct TauAbstractionASTNode {
+    pub path: String,
+    pub access_mode: String,
+}
+
+#[derive(Debug, Clone)]
+pub struct IotaAbstractionASTNode {
+    pub path: String,
+}
+
+#[derive(Debug, Clone)]
+pub struct OmegaAbstractionASTNode {
+    pub path: String,
+    pub write_mode: String,
+    pub identifier: IdentifierASTNode,
+    pub expression: Box<Expressions>,
+}
+
+#[derive(Debug, Clone)]
+pub struct RhoAbstractionASTNode {
+    pub path: String,
 }
 
 #[derive(Debug, Clone)]
@@ -93,6 +121,10 @@ pub enum ParserErrors {
     InvalidAbstraction { location: SourceLocation },
     InvalidPhiAbstraction { location: SourceLocation },
     InvalidPsiAbstraction { location: SourceLocation },
+    InvalidTauAbstraction { location: SourceLocation },
+    InvalidOmegaAbstraction { location: SourceLocation },
+    InvalidRhoAbstraction { location: SourceLocation },
+    InvalidIotaAbstraction { location: SourceLocation },
     InvalidAtomic { location: SourceLocation },
     InvalidIdentifier { location: SourceLocation },
     ExpectedDotToken { location: SourceLocation },
@@ -101,6 +133,7 @@ pub enum ParserErrors {
     ExpectedLeftParenthesisToken { location: SourceLocation },
     ExpectedAssignmentToken { location: SourceLocation },
     ExpectedIntegerToken { location: SourceLocation },
+    ExpectedStringToken { location: SourceLocation },
 }
 
 impl fmt::Display for ParserErrors {
@@ -165,6 +198,38 @@ impl fmt::Display for ParserErrors {
                     location.get_columm() + 1
                 )
             }
+            ParserErrors::InvalidTauAbstraction { location } => {
+                write!(
+                    f,
+                    "Invalid tau abstraction at line {}, column {}",
+                    location.get_line() + 1,
+                    location.get_columm() + 1
+                )
+            }
+            ParserErrors::InvalidOmegaAbstraction { location } => {
+                write!(
+                    f,
+                    "Invalid omega abstraction at line {}, column {}",
+                    location.get_line() + 1,
+                    location.get_columm() + 1
+                )
+            }
+            ParserErrors::InvalidIotaAbstraction { location } => {
+                write!(
+                    f,
+                    "Invalid iota abstraction at line {}, column {}",
+                    location.get_line() + 1,
+                    location.get_columm() + 1
+                )
+            }
+            ParserErrors::InvalidRhoAbstraction { location } => {
+                write!(
+                    f,
+                    "Invalid rho abstraction at line {}, column {}",
+                    location.get_line() + 1,
+                    location.get_columm() + 1
+                )
+            }
             ParserErrors::InvalidAtomic { location } => {
                 write!(
                     f,
@@ -217,6 +282,14 @@ impl fmt::Display for ParserErrors {
                 write!(
                     f,
                     "Expected an integer at line {}, column {}",
+                    location.get_line() + 1,
+                    location.get_columm() + 1
+                )
+            }
+            ParserErrors::ExpectedStringToken { location } => {
+                write!(
+                    f,
+                    "Expected an String at line {}, column {}",
                     location.get_line() + 1,
                     location.get_columm() + 1
                 )
@@ -398,5 +471,69 @@ impl<'ast> Visitable<'ast> for AtomicASTNode {
         V: visitor::definitons::MutableVisitor<'ast, R, E>,
     {
         visitor.visit_atomic(self)
+    }
+}
+
+impl<'ast> Visitable<'ast> for TauAbstractionASTNode {
+    fn accept<V, R, E>(&'ast self, visitor: &mut V) -> Result<R, E>
+    where
+        V: visitor::definitons::Visitor<'ast, R, E>,
+    {
+        visitor.visit_tau_abstraction(self)
+    }
+
+    fn accept_mut<V, R, E>(&'ast mut self, visitor: &mut V) -> Result<R, E>
+    where
+        V: visitor::definitons::MutableVisitor<'ast, R, E>,
+    {
+        visitor.visit_tau_abstraction(self)
+    }
+}
+
+impl<'ast> Visitable<'ast> for OmegaAbstractionASTNode {
+    fn accept<V, R, E>(&'ast self, visitor: &mut V) -> Result<R, E>
+    where
+        V: visitor::definitons::Visitor<'ast, R, E>,
+    {
+        visitor.visit_omega_abstraction(self)
+    }
+
+    fn accept_mut<V, R, E>(&'ast mut self, visitor: &mut V) -> Result<R, E>
+    where
+        V: visitor::definitons::MutableVisitor<'ast, R, E>,
+    {
+        visitor.visit_omega_abstraction(self)
+    }
+}
+
+impl<'ast> Visitable<'ast> for IotaAbstractionASTNode {
+    fn accept<V, R, E>(&'ast self, visitor: &mut V) -> Result<R, E>
+    where
+        V: visitor::definitons::Visitor<'ast, R, E>,
+    {
+        visitor.visit_iota_abstraction(self)
+    }
+
+    fn accept_mut<V, R, E>(&'ast mut self, visitor: &mut V) -> Result<R, E>
+    where
+        V: visitor::definitons::MutableVisitor<'ast, R, E>,
+    {
+        visitor.visit_iota_abstraction(self)
+    }
+}
+
+impl<'ast> Visitable<'ast> for RhoAbstractionASTNode {
+    fn accept<V, R, E>(&'ast self, visitor: &mut V) -> Result<R, E>
+    where
+        V: visitor::definitons::Visitor<'ast, R, E>,
+    {
+        visitor.visit_rho_abstraction(self)
+    }
+
+    fn accept_mut<V, R, E>(&'ast mut self, visitor: &mut V) -> Result<R, E>
+    where
+        V: visitor::definitons::MutableVisitor<'ast, R, E>,
+    {
+        visitor.visit_rho_abstraction(self)
     }
 }

@@ -1,7 +1,10 @@
 use crate::{
     parser::definitions::{
         Atom::{AtomicExpression, Identifier},
-        Expressions::{Abstraction, Application, PhiAbstraction, PsiAbstraction},
+        Expressions::{
+            Abstraction, Application, IotaAbstraction, OmegaAbstraction, PhiAbstraction,
+            PsiAbstraction, RhoAbstraction, TauAbstraction,
+        },
         Statemets::{Definition, ImportStatement, StatementExpression},
     },
     visitor::definitons::{Visitable, Visitor},
@@ -80,6 +83,10 @@ impl<'ast> Visitor<'ast, String, ()> for PrettyPrinter {
             Application(application) => resultant += &application.accept(self)?,
             PhiAbstraction(abstraction) => resultant += &abstraction.accept(self)?,
             PsiAbstraction(abstraction) => resultant += &abstraction.accept(self)?,
+            TauAbstraction(abstraction) => resultant += &abstraction.accept(self)?,
+            OmegaAbstraction(abstraction) => resultant += &abstraction.accept(self)?,
+            IotaAbstraction(abstraction) => resultant += &abstraction.accept(self)?,
+            RhoAbstraction(abstraction) => resultant += &abstraction.accept(self)?,
         }
         Ok(resultant)
     }
@@ -94,6 +101,10 @@ impl<'ast> Visitor<'ast, String, ()> for PrettyPrinter {
             Application(application) => resultant += &application.accept(self)?,
             PhiAbstraction(abstraction) => resultant += &abstraction.accept(self)?,
             PsiAbstraction(abstraction) => resultant += &abstraction.accept(self)?,
+            TauAbstraction(abstraction) => resultant += &abstraction.accept(self)?,
+            OmegaAbstraction(abstraction) => resultant += &abstraction.accept(self)?,
+            IotaAbstraction(abstraction) => resultant += &abstraction.accept(self)?,
+            RhoAbstraction(abstraction) => resultant += &abstraction.accept(self)?,
         };
         Ok(format!("λ{}.{resultant}", &node.identifier.name))
     }
@@ -108,6 +119,10 @@ impl<'ast> Visitor<'ast, String, ()> for PrettyPrinter {
             Application(application) => resultant += &application.accept(self)?,
             PhiAbstraction(abstraction) => resultant += &abstraction.accept(self)?,
             PsiAbstraction(abstraction) => resultant += &abstraction.accept(self)?,
+            TauAbstraction(abstraction) => resultant += &abstraction.accept(self)?,
+            OmegaAbstraction(abstraction) => resultant += &abstraction.accept(self)?,
+            IotaAbstraction(abstraction) => resultant += &abstraction.accept(self)?,
+            RhoAbstraction(abstraction) => resultant += &abstraction.accept(self)?,
         };
         Ok(format!(
             "φ({}) {}.{resultant}",
@@ -120,6 +135,34 @@ impl<'ast> Visitor<'ast, String, ()> for PrettyPrinter {
         node: &'ast crate::parser::definitions::PsiAbstractionASTNode,
     ) -> Result<String, ()> {
         Ok(format!("ψ({})", &node.communication_stream_id))
+    }
+
+    fn visit_tau_abstraction(
+        &mut self,
+        node: &'ast crate::parser::definitions::TauAbstractionASTNode,
+    ) -> Result<String, ()> {
+        Ok(format!("τ({},{})", &node.path, &node.access_mode))
+    }
+
+    fn visit_iota_abstraction(
+        &mut self,
+        node: &'ast crate::parser::definitions::IotaAbstractionASTNode,
+    ) -> Result<String, ()> {
+        Ok(format!("ι({})", &node.path))
+    }
+
+    fn visit_omega_abstraction(
+        &mut self,
+        node: &'ast crate::parser::definitions::OmegaAbstractionASTNode,
+    ) -> Result<String, ()> {
+        Ok(format!("ω({},{})", &node.path, &node.write_mode))
+    }
+
+    fn visit_rho_abstraction(
+        &mut self,
+        node: &'ast crate::parser::definitions::RhoAbstractionASTNode,
+    ) -> Result<String, ()> {
+        Ok(format!("ρ({})", &node.path))
     }
 
     fn visit_application(

@@ -5,7 +5,10 @@ use crate::{
         definitions::{
             Atom::{AtomicExpression, Identifier},
             AtomicASTNode, ExpressionASTNode,
-            Expressions::{self, Abstraction, Application, PhiAbstraction, PsiAbstraction},
+            Expressions::{
+                self, Abstraction, Application, IotaAbstraction, OmegaAbstraction, PhiAbstraction,
+                PsiAbstraction, RhoAbstraction, TauAbstraction,
+            },
             ProgramASTNode,
             Statemets::{Definition, ImportStatement, StatementExpression},
         },
@@ -103,6 +106,30 @@ pub fn reduce_expression_once<R: Runtime>(
             expression.expression = replacement.expression;
             modified = true;
         }
+        TauAbstraction(abstraction) => {
+            let replacement = reduce_input_once(abstraction, runtime)?;
+            expression.expression = replacement.expression;
+            modified = true;
+        }
+        IotaAbstraction(abstraction) => {
+            let replacement = reduce_input_once(abstraction, runtime)?;
+            expression.expression = replacement.expression;
+            modified = true;
+        }
+        RhoAbstraction(abstraction) => {
+            let replacement = reduce_input_once(abstraction, runtime)?;
+            expression.expression = replacement.expression;
+            modified = true;
+        }
+        OmegaAbstraction(abstraction) => {
+            modified = reduce_abstraction_once(
+                abstraction,
+                definitions,
+                bound_variables,
+                name_generator,
+                runtime,
+            )?
+        }
         Application(_) => {
             modified = reduce_application_once(
                 &mut expression.expression,
@@ -139,6 +166,24 @@ pub fn reduce_abstraction_once<T: AbstractionReducable, R: Runtime>(
             let replacement = reduce_input_once(inner, runtime)?;
             *abstraction.expression_mut() = replacement.expression;
             Ok(true)
+        }
+        TauAbstraction(inner) => {
+            let replacement = reduce_input_once(inner, runtime)?;
+            *abstraction.expression_mut() = replacement.expression;
+            Ok(true)
+        }
+        IotaAbstraction(inner) => {
+            let replacement = reduce_input_once(inner, runtime)?;
+            *abstraction.expression_mut() = replacement.expression;
+            Ok(true)
+        }
+        RhoAbstraction(inner) => {
+            let replacement = reduce_input_once(inner, runtime)?;
+            *abstraction.expression_mut() = replacement.expression;
+            Ok(true)
+        }
+        OmegaAbstraction(inner) => {
+            reduce_abstraction_once(inner, definitions, bound_variables, name_generator, runtime)
         }
         Application(_) => reduce_application_once(
             abstraction.expression_mut(),
@@ -241,8 +286,38 @@ pub fn reduce_application_once<R: Runtime>(
                     )
                 }
             }
-            //phi os not beta reduced
-            PsiAbstraction(_) => None,
+            // Omega is similar to phi
+            OmegaAbstraction(abstraction) => {
+                // here we handle the reduction of phi abstractions
+                if inner_application.right.is_empty() {
+                    None
+                } else {
+                    // if it could be reduced we just reduce it and return true
+                    if reduce_atomic_once(
+                        &mut inner_application.right[0],
+                        definitions,
+                        bound_variables,
+                        name_generator,
+                        runtime,
+                    )? {
+                        return Ok(true);
+                    }
+                    // otherwise tell the runtime to do something with it, and then beta reduce it
+                    runtime.omega(
+                        &abstraction.path,
+                        &abstraction.write_mode,
+                        &inner_application.right[0],
+                    )?;
+
+                    abstraction.beta_reduce(
+                        &mut inner_application.right,
+                        definitions,
+                        name_generator,
+                    )
+                }
+            }
+            //phi, tau, rho, iota are not beta reduced
+            PsiAbstraction(_) | TauAbstraction(_) | RhoAbstraction(_) | IotaAbstraction(_) => None,
             Application(_) => None,
         },
         _ => None,
@@ -319,7 +394,6 @@ pub fn substitute_expression(
                 name_generator,
             );
         }
-        // hopefully there is a better way to do this
         PhiAbstraction(abstraction) => {
             substitute_abstraction(
                 abstraction,
@@ -329,8 +403,18 @@ pub fn substitute_expression(
                 name_generator,
             );
         }
+        // omega is same as phi
+        OmegaAbstraction(abstraction) => {
+            substitute_abstraction(
+                abstraction,
+                replacement,
+                definitions,
+                target,
+                name_generator,
+            );
+        }
         // no function body nothing to substitute
-        PsiAbstraction(_) => {}
+        PsiAbstraction(_) | TauAbstraction(_) | RhoAbstraction(_) | IotaAbstraction(_) => {}
         Application(application) => {
             substitute_atomic(
                 &mut application.left,

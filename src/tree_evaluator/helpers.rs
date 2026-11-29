@@ -4,7 +4,10 @@ use crate::{
     parser::definitions::{
         Atom::{AtomicExpression, Identifier},
         AtomicASTNode, ExpressionASTNode,
-        Expressions::{self, Abstraction, Application, PhiAbstraction, PsiAbstraction},
+        Expressions::{
+            self, Abstraction, Application, IotaAbstraction, OmegaAbstraction, PhiAbstraction,
+            PsiAbstraction, RhoAbstraction, TauAbstraction,
+        },
     },
     semantic_analyser::definitions::SemanticTable,
 };
@@ -33,7 +36,18 @@ pub fn get_free_inner(expression: &Expressions, semantics: &SemanticTable) -> Ha
         }
         // input abstractions are really just placeholders until replaced by actual lambda abstractions
         // so just return an empty hashset
-        PsiAbstraction(_) => HashSet::new(),
+        // same for tau, rho, and iota abstractions, they bind no values
+        PsiAbstraction(_) | TauAbstraction(_) | RhoAbstraction(_) | IotaAbstraction(_) => {
+            HashSet::new()
+        }
+        // Omega abstractions are similar to phi abstractions
+        OmegaAbstraction(abstraction) => {
+            let mut variables = get_free_inner(abstraction.expression.as_ref(), &semantics);
+            // remove bound variables
+            variables.remove(&abstraction.identifier.name);
+            variables
+        }
+
         Application(application) => {
             let mut variables = free_variables_atomic(&application.left, &semantics);
 
@@ -80,7 +94,13 @@ pub fn get_all_names_inner(expression: &Expressions, hash: &mut HashSet<String>)
         }
         // input abstractions are really just placeholders until replaced by actual lambda abstractions
         // so no need to do anything with them
-        PsiAbstraction(_) => {}
+        // same for tau, rho, and iota abstractions, they bind no values
+        PsiAbstraction(_) | TauAbstraction(_) | RhoAbstraction(_) | IotaAbstraction(_) => {}
+        // Omega abstractions are similar to phi abstractions
+        OmegaAbstraction(abstraction) => {
+            hash.insert(abstraction.identifier.name.clone());
+            get_all_names_inner(&abstraction.expression, hash)
+        }
         Application(application) => {
             collect_all_atomic_names(&application.left, hash);
 
@@ -168,7 +188,17 @@ pub fn replace_in_expression(expression: &mut Expressions, old: &str, new: &str)
         }
         // input abstractions are really just placeholders until replaced by actual lambda abstractions
         // so no need to do anything with them
-        PsiAbstraction(_) => {}
+        // same for tau, rho, and iota abstractions, they bind no values
+        PsiAbstraction(_) | TauAbstraction(_) | RhoAbstraction(_) | IotaAbstraction(_) => {}
+        // Omega ABstractions are similar to Phi asbstractions
+        OmegaAbstraction(abstraction) => {
+            // same here just plain repitition
+            if &abstraction.identifier.name == old {
+                return;
+            }
+
+            replace_in_expression(&mut abstraction.expression, old, new);
+        }
         Application(application) => {
             replace_in_atomic(&mut application.left, old, new);
 
@@ -236,9 +266,30 @@ pub fn rename_conflicting_binders(
                 name_generator,
             );
         }
+        OmegaAbstraction(abstraction) => {
+            let bound = abstraction.identifier.name.clone();
+            let replacement_free = free_variables_atomic(replacement, definitions);
+
+            // if any on the free variables in the replacement contains a variable bound by the abstraction
+            if replacement_free.contains(&bound) {
+                let new_name = name_generator.get_new_name(replacement);
+
+                replace_in_expression(&mut abstraction.expression, &bound, &new_name);
+
+                abstraction.identifier.name = new_name;
+            }
+            rename_conflicting_binders(
+                &mut abstraction.expression,
+                replacement,
+                definitions,
+                name_generator,
+            );
+        }
         // input abstractions are really just placeholders until replaced by actual lambda abstractions
         // so no need to do anything with them
-        PsiAbstraction(_) => {}
+        // same for tau, rho, and iota abstractions, they bind no values
+        PsiAbstraction(_) | TauAbstraction(_) | RhoAbstraction(_) | IotaAbstraction(_) => {}
+        // Omega ABstractions are similar to Phi asbstractions
         Application(application) => {
             rename_conflicting_binders_in_atomic(
                 &mut application.left,

@@ -62,6 +62,15 @@ pub trait InputReducable {
 pub trait Runtime {
     fn phi<P: PhiValid>(&mut self, stream_id: i64, value: &P) -> Result<(), RuntimeErrors>;
     fn psi(&mut self, stream_id: i64) -> Result<ExpressionASTNode, RuntimeErrors>;
+    fn tau(&mut self, path: &str, acess_mode: &str) -> Result<ExpressionASTNode, RuntimeErrors>;
+    fn iota(&mut self, path: &str) -> Result<ExpressionASTNode, RuntimeErrors>;
+    fn omega<P: PhiValid>(
+        &mut self,
+        path: &str,
+        write_mode: &str,
+        value: &P,
+    ) -> Result<(), RuntimeErrors>;
+    fn rho(&mut self, path: &str) -> Result<ExpressionASTNode, RuntimeErrors>;
 }
 
 pub struct BasicRuntime {
@@ -157,5 +166,26 @@ impl Runtime for BasicRuntime {
             }
         };
         Ok(expression_astnode.clone())
+    }
+
+    fn tau(&mut self, path: &str, acess_mode: &str) -> Result<ExpressionASTNode, RuntimeErrors> {
+        todo!()
+    }
+
+    fn omega<P: PhiValid>(
+        &mut self,
+        path: &str,
+        write_mode: &str,
+        value: &P,
+    ) -> Result<(), RuntimeErrors> {
+        todo!()
+    }
+
+    fn iota(&mut self, path: &str) -> Result<ExpressionASTNode, RuntimeErrors> {
+        todo!()
+    }
+
+    fn rho(&mut self, path: &str) -> Result<ExpressionASTNode, RuntimeErrors> {
+        todo!()
     }
 }

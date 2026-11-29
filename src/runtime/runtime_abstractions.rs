@@ -1,5 +1,8 @@
 use crate::{
-    parser::definitions::{AtomicASTNode, PhiAbstractionASTNode, PsiAbstractionASTNode},
+    parser::definitions::{
+        AtomicASTNode, IotaAbstractionASTNode, OmegaAbstractionASTNode, PhiAbstractionASTNode,
+        PsiAbstractionASTNode, RhoAbstractionASTNode, TauAbstractionASTNode,
+    },
     pretty_printer::definitions::PrettyPrinter,
     runtime::definitions::{InputReducable, PhiValid, RuntimeErrors},
     visitor::definitons::Visitor,
@@ -29,11 +32,44 @@ impl PhiValid for Box<AtomicASTNode> {
     }
 }
 
+impl PhiValid for OmegaAbstractionASTNode {
+    fn phi_string(&self) -> Result<String, RuntimeErrors> {
+        todo!()
+    }
+}
+
 impl InputReducable for PsiAbstractionASTNode {
     fn input_reduce<R: super::definitions::Runtime>(
         &self,
         runtime: &mut R,
     ) -> Result<crate::parser::definitions::ExpressionASTNode, RuntimeErrors> {
         runtime.psi(self.communication_stream_id)
+    }
+}
+
+impl InputReducable for TauAbstractionASTNode {
+    fn input_reduce<R: super::definitions::Runtime>(
+        &self,
+        runtime: &mut R,
+    ) -> Result<crate::parser::definitions::ExpressionASTNode, RuntimeErrors> {
+        todo!()
+    }
+}
+
+impl InputReducable for IotaAbstractionASTNode {
+    fn input_reduce<R: super::definitions::Runtime>(
+        &self,
+        runtime: &mut R,
+    ) -> Result<crate::parser::definitions::ExpressionASTNode, RuntimeErrors> {
+        todo!()
+    }
+}
+
+impl InputReducable for RhoAbstractionASTNode {
+    fn input_reduce<R: super::definitions::Runtime>(
+        &self,
+        runtime: &mut R,
+    ) -> Result<crate::parser::definitions::ExpressionASTNode, RuntimeErrors> {
+        todo!()
     }
 }

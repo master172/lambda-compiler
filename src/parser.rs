@@ -1,21 +1,26 @@
 use crate::{
     lexer::definitions::Token::{
-        self, Arrow, Assignment, EOF, Import, Integer, Lambda, LeftParen, Phi, Psi, RightParen,
-        SemiColon, Var,
+        self, Arrow, Assignment, EOF, Import, Integer, Iota, Lambda, LeftParen, Omega, Phi, Psi,
+        Rho, RightParen, SemiColon, Tau, Var,
     },
     parser::{
         definitions::{
             AbstractionASTNode, ApplicationASTNode, Atom, AtomicASTNode, DefinitionASTNode,
-            ExpressionASTNode, IdentifierASTNode, ImportASTNode,
+            ExpressionASTNode, IdentifierASTNode, ImportASTNode, IotaAbstractionASTNode,
+            OmegaAbstractionASTNode,
             ParserErrors::{
                 self, ExpectedAssignmentToken, ExpectedDotToken, ExpectedIntegerToken,
                 ExpectedLeftParenthesisToken, ExpectedRightParenthesisToken, ExpectedSemiColon,
-                InvalidAbstraction, InvalidAtomic, InvalidDefinition, InvalidExpression,
-                InvalidIdentifier, InvalidPhiAbstraction, InvalidPsiAbstraction,
-                InvalidStatmentInitalizer, UnexpectedEOFError,
+                ExpectedStringToken, InvalidAbstraction, InvalidAtomic, InvalidDefinition,
+                InvalidExpression, InvalidIdentifier, InvalidIotaAbstraction,
+                InvalidOmegaAbstraction, InvalidPhiAbstraction, InvalidPsiAbstraction,
+                InvalidRhoAbstraction, InvalidStatmentInitalizer, InvalidTauAbstraction,
+                UnexpectedEOFError,
             },
-            PhiAbstractionASTNode, ProgramASTNode, PsiAbstractionASTNode, StatementASTNode,
+            PhiAbstractionASTNode, ProgramASTNode, PsiAbstractionASTNode, RhoAbstractionASTNode,
+            StatementASTNode,
             Statemets::{Definition, ImportStatement, StatementExpression},
+            TauAbstractionASTNode,
         },
         state::ParserState,
     },
@@ -70,6 +75,34 @@ fn parse_statement_node(state: &mut ParserState) -> Result<Option<StatementASTNo
             statement
         }
         Phi { .. } => {
+            let expression: ExpressionASTNode = parse_expression_node(state)?;
+            let statement: StatementASTNode = StatementASTNode {
+                statement: StatementExpression(expression),
+            };
+            statement
+        }
+        Tau { .. } => {
+            let expression: ExpressionASTNode = parse_expression_node(state)?;
+            let statement: StatementASTNode = StatementASTNode {
+                statement: StatementExpression(expression),
+            };
+            statement
+        }
+        Omega { .. } => {
+            let expression: ExpressionASTNode = parse_expression_node(state)?;
+            let statement: StatementASTNode = StatementASTNode {
+                statement: StatementExpression(expression),
+            };
+            statement
+        }
+        Iota { .. } => {
+            let expression: ExpressionASTNode = parse_expression_node(state)?;
+            let statement: StatementASTNode = StatementASTNode {
+                statement: StatementExpression(expression),
+            };
+            statement
+        }
+        Rho { .. } => {
             let expression: ExpressionASTNode = parse_expression_node(state)?;
             let statement: StatementASTNode = StatementASTNode {
                 statement: StatementExpression(expression),
@@ -187,6 +220,34 @@ fn parse_expression_node(state: &mut ParserState) -> Result<ExpressionASTNode, P
             };
             expression
         }
+        Some(Tau { .. }) => {
+            let abstraction: TauAbstractionASTNode = parse_tau_abstraction_node(state)?;
+            let expression: ExpressionASTNode = ExpressionASTNode {
+                expression: definitions::Expressions::TauAbstraction(abstraction),
+            };
+            expression
+        }
+        Some(Rho { .. }) => {
+            let abstraction: RhoAbstractionASTNode = parse_rho_abstraction_node(state)?;
+            let expression: ExpressionASTNode = ExpressionASTNode {
+                expression: definitions::Expressions::RhoAbstraction(abstraction),
+            };
+            expression
+        }
+        Some(Omega { .. }) => {
+            let abstraction: RhoAbstractionASTNode = parse_rho_abstraction_node(state)?;
+            let expression: ExpressionASTNode = ExpressionASTNode {
+                expression: definitions::Expressions::RhoAbstraction(abstraction),
+            };
+            expression
+        }
+        Some(Iota { .. }) => {
+            let abstraction: IotaAbstractionASTNode = parse_iota_abstraction_node(state)?;
+            let expression: ExpressionASTNode = ExpressionASTNode {
+                expression: definitions::Expressions::IotaAbstraction(abstraction),
+            };
+            expression
+        }
         Some(Var { .. }) | Some(LeftParen { .. }) => {
             let application: ApplicationASTNode = parse_application_node(state)?;
             let expression: ExpressionASTNode = ExpressionASTNode {
@@ -202,6 +263,266 @@ fn parse_expression_node(state: &mut ParserState) -> Result<ExpressionASTNode, P
         None => return Err(UnexpectedEOFError),
     };
     Ok(expression_ast_node)
+}
+
+fn parse_tau_abstraction_node(
+    state: &mut ParserState,
+) -> Result<TauAbstractionASTNode, ParserErrors> {
+    let tau_token = state.advance();
+    // technicaly a redundant check but why not
+    match tau_token {
+        Some(Tau { .. }) => {}
+        Some(token) => {
+            return Err(InvalidTauAbstraction {
+                location: token.get_source(),
+            });
+        }
+        None => return Err(UnexpectedEOFError),
+    };
+    // see if the left bracket exists
+    let left_bracket = state.advance();
+    match left_bracket {
+        Some(LeftParen { .. }) => {}
+        Some(token) => {
+            return Err(ExpectedLeftParenthesisToken {
+                location: token.get_source(),
+            });
+        }
+        None => return Err(UnexpectedEOFError),
+    };
+    // parse and verify existence of string literal
+    let path = match state.advance() {
+        Some(Token::String {
+            source: _source,
+            literal,
+        }) => literal.clone(),
+        Some(token) => {
+            return Err(ExpectedStringToken {
+                location: token.get_source(),
+            });
+        }
+        None => return Err(UnexpectedEOFError),
+    };
+    let mode = match state.advance() {
+        Some(Token::String {
+            source: _source,
+            literal,
+        }) => literal.clone(),
+        Some(token) => {
+            return Err(ExpectedStringToken {
+                location: token.get_source(),
+            });
+        }
+        None => return Err(UnexpectedEOFError),
+    };
+    // make sure right bracket exists
+    let right_bracket = state.advance();
+    match right_bracket {
+        Some(RightParen { .. }) => {}
+        Some(token) => {
+            return Err(ExpectedRightParenthesisToken {
+                location: token.get_source(),
+            });
+        }
+        None => return Err(UnexpectedEOFError),
+    };
+    let abstraction: TauAbstractionASTNode = TauAbstractionASTNode {
+        path,
+        access_mode: mode,
+    };
+    Ok(abstraction)
+}
+
+fn parse_iota_abstraction_node(
+    state: &mut ParserState,
+) -> Result<IotaAbstractionASTNode, ParserErrors> {
+    let iota_token = state.advance();
+    // technicaly a redundant check but why not
+    match iota_token {
+        Some(Iota { .. }) => {}
+        Some(token) => {
+            return Err(InvalidIotaAbstraction {
+                location: token.get_source(),
+            });
+        }
+        None => return Err(UnexpectedEOFError),
+    };
+    // see if the left bracket exists
+    let left_bracket = state.advance();
+    match left_bracket {
+        Some(LeftParen { .. }) => {}
+        Some(token) => {
+            return Err(ExpectedLeftParenthesisToken {
+                location: token.get_source(),
+            });
+        }
+        None => return Err(UnexpectedEOFError),
+    };
+    // parse and verify existence of integer literal
+    let literal = match state.advance() {
+        Some(Token::String {
+            source: _source,
+            literal,
+        }) => literal.clone(),
+        Some(token) => {
+            return Err(ExpectedStringToken {
+                location: token.get_source(),
+            });
+        }
+        None => return Err(UnexpectedEOFError),
+    };
+    // make sure right bracket exists
+    let right_bracket = state.advance();
+    match right_bracket {
+        Some(RightParen { .. }) => {}
+        Some(token) => {
+            return Err(ExpectedRightParenthesisToken {
+                location: token.get_source(),
+            });
+        }
+        None => return Err(UnexpectedEOFError),
+    };
+    let abstraction: IotaAbstractionASTNode = IotaAbstractionASTNode { path: literal };
+
+    Ok(abstraction)
+}
+
+fn parse_omega_abstraction_node(
+    state: &mut ParserState,
+) -> Result<OmegaAbstractionASTNode, ParserErrors> {
+    let omega_token = state.advance();
+    // technicaly a redundant check but why not
+    match omega_token {
+        Some(Omega { .. }) => {}
+        Some(token) => {
+            return Err(InvalidOmegaAbstraction {
+                location: token.get_source(),
+            });
+        }
+        None => return Err(UnexpectedEOFError),
+    };
+    // see if the left bracket exists
+    let left_bracket = state.advance();
+    match left_bracket {
+        Some(LeftParen { .. }) => {}
+        Some(token) => {
+            return Err(ExpectedLeftParenthesisToken {
+                location: token.get_source(),
+            });
+        }
+        None => return Err(UnexpectedEOFError),
+    };
+    // parse and verify existence of integer literal
+    let path = match state.advance() {
+        Some(Token::String {
+            source: _source,
+            literal,
+        }) => literal.clone(),
+        Some(token) => {
+            return Err(ExpectedStringToken {
+                location: token.get_source(),
+            });
+        }
+        None => return Err(UnexpectedEOFError),
+    };
+    let mode = match state.advance() {
+        Some(Token::String {
+            source: _source,
+            literal,
+        }) => literal.clone(),
+        Some(token) => {
+            return Err(ExpectedStringToken {
+                location: token.get_source(),
+            });
+        }
+        None => return Err(UnexpectedEOFError),
+    };
+    // make sure right bracket exists
+    let right_bracket = state.advance();
+    match right_bracket {
+        Some(RightParen { .. }) => {}
+        Some(token) => {
+            return Err(ExpectedRightParenthesisToken {
+                location: token.get_source(),
+            });
+        }
+        None => return Err(UnexpectedEOFError),
+    };
+    // parse identifier and make the remaining of the phi abstraction
+    let identifier = parse_identifier_node(state)?;
+    let dot = state.advance();
+    match dot {
+        Some(Token::Dot { .. }) => {}
+        Some(token) => {
+            return Err(ExpectedDotToken {
+                location: token.get_source(),
+            });
+        }
+        None => return Err(UnexpectedEOFError),
+    };
+    let expression: ExpressionASTNode = parse_expression_node(state)?;
+    let expression = expression.expression;
+    let abstraction: OmegaAbstractionASTNode = OmegaAbstractionASTNode {
+        path,
+        write_mode: mode,
+        identifier,
+        expression: Box::new(expression),
+    };
+    Ok(abstraction)
+}
+
+fn parse_rho_abstraction_node(
+    state: &mut ParserState,
+) -> Result<RhoAbstractionASTNode, ParserErrors> {
+    let rho_token = state.advance();
+    // technicaly a redundant check but why not
+    match rho_token {
+        Some(Rho { .. }) => {}
+        Some(token) => {
+            return Err(InvalidRhoAbstraction {
+                location: token.get_source(),
+            });
+        }
+        None => return Err(UnexpectedEOFError),
+    };
+    // see if the left bracket exists
+    let left_bracket = state.advance();
+    match left_bracket {
+        Some(LeftParen { .. }) => {}
+        Some(token) => {
+            return Err(ExpectedLeftParenthesisToken {
+                location: token.get_source(),
+            });
+        }
+        None => return Err(UnexpectedEOFError),
+    };
+    // parse and verify existence of integer literal
+    let literal = match state.advance() {
+        Some(Token::String {
+            source: _source,
+            literal,
+        }) => literal.clone(),
+        Some(token) => {
+            return Err(ExpectedStringToken {
+                location: token.get_source(),
+            });
+        }
+        None => return Err(UnexpectedEOFError),
+    };
+    // make sure right bracket exists
+    let right_bracket = state.advance();
+    match right_bracket {
+        Some(RightParen { .. }) => {}
+        Some(token) => {
+            return Err(ExpectedRightParenthesisToken {
+                location: token.get_source(),
+            });
+        }
+        None => return Err(UnexpectedEOFError),
+    };
+    let abstraction: RhoAbstractionASTNode = RhoAbstractionASTNode { path: literal };
+
+    Ok(abstraction)
 }
 
 fn parse_phi_abstraction_node(

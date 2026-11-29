@@ -1,7 +1,10 @@
 use crate::{
     parser::definitions::{
         Atom::{AtomicExpression, Identifier},
-        Expressions::{Abstraction, Application, PhiAbstraction, PsiAbstraction},
+        Expressions::{
+            Abstraction, Application, IotaAbstraction, OmegaAbstraction, PhiAbstraction,
+            PsiAbstraction, RhoAbstraction, TauAbstraction,
+        },
         ProgramASTNode,
         Statemets::{Definition, ImportStatement, StatementExpression},
     },
@@ -107,6 +110,10 @@ impl<'ast> MutableVisitor<'ast, (), SemanticErrors> for Canonicalizer {
             Application(application) => application.accept_mut(self)?,
             PhiAbstraction(abstraction) => abstraction.accept_mut(self)?,
             PsiAbstraction(abstraction) => abstraction.accept_mut(self)?,
+            TauAbstraction(abstraction) => abstraction.accept_mut(self)?,
+            RhoAbstraction(abstraction) => abstraction.accept_mut(self)?,
+            IotaAbstraction(abstraction) => abstraction.accept_mut(self)?,
+            OmegaAbstraction(abstraction) => abstraction.accept_mut(self)?,
         }
         Ok(())
     }
@@ -122,6 +129,10 @@ impl<'ast> MutableVisitor<'ast, (), SemanticErrors> for Canonicalizer {
             Application(application) => application.accept_mut(self),
             PhiAbstraction(abstraction) => abstraction.accept_mut(self),
             PsiAbstraction(abstraction) => abstraction.accept_mut(self),
+            TauAbstraction(abstraction) => abstraction.accept_mut(self),
+            RhoAbstraction(abstraction) => abstraction.accept_mut(self),
+            IotaAbstraction(abstraction) => abstraction.accept_mut(self),
+            OmegaAbstraction(abstraction) => abstraction.accept_mut(self),
         };
 
         self.bound_variables.pop();
@@ -139,6 +150,10 @@ impl<'ast> MutableVisitor<'ast, (), SemanticErrors> for Canonicalizer {
             Application(application) => application.accept_mut(self),
             PhiAbstraction(abstraction) => abstraction.accept_mut(self),
             PsiAbstraction(abstraction) => abstraction.accept_mut(self),
+            TauAbstraction(abstraction) => abstraction.accept_mut(self),
+            RhoAbstraction(abstraction) => abstraction.accept_mut(self),
+            IotaAbstraction(abstraction) => abstraction.accept_mut(self),
+            OmegaAbstraction(abstraction) => abstraction.accept_mut(self),
         };
 
         self.bound_variables.pop();
@@ -153,6 +168,54 @@ impl<'ast> MutableVisitor<'ast, (), SemanticErrors> for Canonicalizer {
         // the actual abstraction will be semantically analyzed later
         // and since only regular lmabda's are allowed the existing semantic table is fine to use
         Ok(())
+    }
+
+    fn visit_tau_abstraction(
+        &mut self,
+        _node: &'ast mut crate::parser::definitions::TauAbstractionASTNode,
+    ) -> Result<(), SemanticErrors> {
+        // same as input evaluated at runtime, since it can only evaluate to either lambda true or lambda false
+        // no need to canonine it
+        Ok(())
+    }
+
+    fn visit_iota_abstraction(
+        &mut self,
+        _node: &'ast mut crate::parser::definitions::IotaAbstractionASTNode,
+    ) -> Result<(), SemanticErrors> {
+        // same as tau but for file closing instead no need for canonization
+        Ok(())
+    }
+
+    fn visit_rho_abstraction(
+        &mut self,
+        _node: &'ast mut crate::parser::definitions::RhoAbstractionASTNode,
+    ) -> Result<(), SemanticErrors> {
+        // this is for file reading, canonization should happen at runtime not here
+        Ok(())
+    }
+
+    fn visit_omega_abstraction(
+        &mut self,
+        node: &'ast mut crate::parser::definitions::OmegaAbstractionASTNode,
+    ) -> Result<(), SemanticErrors> {
+        // unlike all other file abstractions this one has an identifier and an expression
+        // so it follows regular abstraction rules
+        self.bound_variables.push(node.identifier.name.clone());
+
+        let result = match node.expression.as_mut() {
+            Abstraction(abstraction) => abstraction.accept_mut(self),
+            Application(application) => application.accept_mut(self),
+            PhiAbstraction(abstraction) => abstraction.accept_mut(self),
+            PsiAbstraction(abstraction) => abstraction.accept_mut(self),
+            TauAbstraction(abstraction) => abstraction.accept_mut(self),
+            RhoAbstraction(abstraction) => abstraction.accept_mut(self),
+            IotaAbstraction(abstraction) => abstraction.accept_mut(self),
+            OmegaAbstraction(abstraction) => abstraction.accept_mut(self),
+        };
+
+        self.bound_variables.pop();
+        result
     }
 
     fn visit_application(

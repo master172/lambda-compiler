@@ -3,7 +3,10 @@ use crate::{
         AbstractionASTNode, ApplicationASTNode,
         Atom::{AtomicExpression, Identifier},
         AtomicASTNode, DefinitionASTNode, ExpressionASTNode,
-        Expressions::{Abstraction, Application, PhiAbstraction, PsiAbstraction},
+        Expressions::{
+            Abstraction, Application, IotaAbstraction, OmegaAbstraction, PhiAbstraction,
+            PsiAbstraction, RhoAbstraction, TauAbstraction,
+        },
         IdentifierASTNode, ProgramASTNode, StatementASTNode,
         Statemets::{Definition, ImportStatement, StatementExpression},
     },
@@ -248,6 +251,10 @@ impl<'table, 'ast> Visitor<'ast, (), SemanticErrors> for Analyser<'table> {
             Application(application) => application.accept(self)?,
             PhiAbstraction(abstraction) => abstraction.accept(self)?,
             PsiAbstraction(abstraction) => abstraction.accept(self)?,
+            TauAbstraction(abstraction) => abstraction.accept(self)?,
+            IotaAbstraction(abstraction) => abstraction.accept(self)?,
+            OmegaAbstraction(abstraction) => abstraction.accept(self)?,
+            RhoAbstraction(abstraction) => abstraction.accept(self)?,
         }
         Ok(())
     }
@@ -260,6 +267,10 @@ impl<'table, 'ast> Visitor<'ast, (), SemanticErrors> for Analyser<'table> {
             Application(application) => application.accept(self),
             PhiAbstraction(abstraction) => abstraction.accept(self),
             PsiAbstraction(abstraction) => abstraction.accept(self),
+            TauAbstraction(abstraction) => abstraction.accept(self),
+            IotaAbstraction(abstraction) => abstraction.accept(self),
+            OmegaAbstraction(abstraction) => abstraction.accept(self),
+            RhoAbstraction(abstraction) => abstraction.accept(self),
         };
         self.bound_variables.pop();
         result
@@ -277,6 +288,10 @@ impl<'table, 'ast> Visitor<'ast, (), SemanticErrors> for Analyser<'table> {
             Application(application) => application.accept(self),
             PhiAbstraction(abstraction) => abstraction.accept(self),
             PsiAbstraction(abstraction) => abstraction.accept(self),
+            TauAbstraction(abstraction) => abstraction.accept(self),
+            IotaAbstraction(abstraction) => abstraction.accept(self),
+            OmegaAbstraction(abstraction) => abstraction.accept(self),
+            RhoAbstraction(abstraction) => abstraction.accept(self),
         };
         self.bound_variables.pop();
         result
@@ -289,6 +304,30 @@ impl<'table, 'ast> Visitor<'ast, (), SemanticErrors> for Analyser<'table> {
         // evaluated at runtime no meaning trying to semantic analyze it during intial pass
         // the actual abstraction will be semantically analyzed later
         // and since only regular lmabda's are allowed the existing semantic table is fine to use
+        Ok(())
+    }
+
+    fn visit_tau_abstraction(
+        &mut self,
+        _node: &'ast crate::parser::definitions::TauAbstractionASTNode,
+    ) -> Result<(), SemanticErrors> {
+        // opening files, evaluated at runtime no need to do a semantic analysis in general
+        Ok(())
+    }
+
+    fn visit_iota_abstraction(
+        &mut self,
+        _node: &'ast crate::parser::definitions::IotaAbstractionASTNode,
+    ) -> Result<(), SemanticErrors> {
+        // for file closing instead no need for a semnatic analysis check in general
+        Ok(())
+    }
+
+    fn visit_rho_abstraction(
+        &mut self,
+        _node: &'ast crate::parser::definitions::RhoAbstractionASTNode,
+    ) -> Result<(), SemanticErrors> {
+        // just reading a file same as the input psi node, no point in semantic analysing it now
         Ok(())
     }
 
@@ -308,6 +347,26 @@ impl<'table, 'ast> Visitor<'ast, (), SemanticErrors> for Analyser<'table> {
             AtomicExpression(expression) => expression.accept(self)?,
         }
         Ok(())
+    }
+
+    fn visit_omega_abstraction(
+        &mut self,
+        node: &'ast crate::parser::definitions::OmegaAbstractionASTNode,
+    ) -> Result<(), SemanticErrors> {
+        // this is a write node like phi, so it follows the same logic
+        self.bound_variables.push(node.identifier.name.clone());
+        let result = match &node.expression.as_ref() {
+            Abstraction(abstraction) => abstraction.accept(self),
+            Application(application) => application.accept(self),
+            PhiAbstraction(abstraction) => abstraction.accept(self),
+            PsiAbstraction(abstraction) => abstraction.accept(self),
+            TauAbstraction(abstraction) => abstraction.accept(self),
+            IotaAbstraction(abstraction) => abstraction.accept(self),
+            OmegaAbstraction(abstraction) => abstraction.accept(self),
+            RhoAbstraction(abstraction) => abstraction.accept(self),
+        };
+        self.bound_variables.pop();
+        result
     }
 
     fn visit_identifier(&mut self, node: &'ast IdentifierASTNode) -> Result<(), SemanticErrors> {

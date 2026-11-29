@@ -49,7 +49,7 @@ pub enum Token {
     Tau {
         source: SourceLocation,
     },
-    Kappa {
+    Iota {
         source: SourceLocation,
     },
     Omega {
@@ -104,7 +104,7 @@ impl Token {
             Self::Lambda { source } => *source,
             Self::Phi { source } => *source,
             Self::Psi { source } => *source,
-            Self::Kappa { source } => *source,
+            Self::Iota { source } => *source,
             Self::Omega { source } => *source,
             Self::Rho { source } => *source,
             Self::Tau { source } => *source,
