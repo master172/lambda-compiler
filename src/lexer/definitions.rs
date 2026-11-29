@@ -128,7 +128,7 @@ impl Token {
 }
 
 pub enum LexErrors {
-    InvalidIdentifier,
+    InvalidIdentifier(String),
     FailedToProcessLine,
     InvalidModulePointer,
     InvalidIntLiteral,
@@ -138,7 +138,7 @@ pub enum LexErrors {
 impl Display for LexErrors {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            InvalidIdentifier => write!(f, "Invalid identifier name"),
+            InvalidIdentifier(err) => write!(f, "Invalid identifier name {err}"),
             FailedToProcessLine => write!(f, "Failed to process line"),
             InvalidModulePointer => write!(f, "expected \">\" after \"-\""),
             InvalidIntLiteral => write!(f, "invalid int literal, failed to parse int"),

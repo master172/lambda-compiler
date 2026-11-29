@@ -388,7 +388,7 @@ fn lex_identifier(
 
     //assume it is a valid identifer name first then validate it
     if !is_valid_identifier_name(&key_str) {
-        return Err(InvalidIdentifier);
+        return Err(InvalidIdentifier(key_str.to_string()));
     }
 
     //check if it is a keyword if yes return a key word token

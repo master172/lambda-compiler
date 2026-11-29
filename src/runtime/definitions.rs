@@ -255,18 +255,11 @@ impl Runtime for BasicRuntime {
     }
 
     fn iota(&mut self, path: &str) -> Result<ExpressionASTNode, RuntimeErrors> {
-        if let Some(file) = self.files.remove(path) {
-            match file.sync_all() {
-                Ok(_) => {
-                    return Ok(true_expression());
-                }
-                Err(err) => {
-                    eprintln!("{err}");
-                    return Ok(false_expression());
-                }
-            }
+        if self.files.remove(path).is_some() {
+            Ok(true_expression())
+        } else {
+            Ok(false_expression())
         }
-        return Ok(false_expression());
     }
 
     fn rho(&mut self, path: &str) -> Result<ExpressionASTNode, RuntimeErrors> {
