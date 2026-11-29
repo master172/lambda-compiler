@@ -141,7 +141,7 @@ fn main() {
     //println!("{:#?}", program_ast)
 }
 
-fn parse_file(file: &PathBuf) -> Result<ProgramASTNode, CompilerErrors> {
+pub fn parse_file(file: &PathBuf) -> Result<ProgramASTNode, CompilerErrors> {
     let file: File = match packet_processor::get_file(file) {
         Ok(val) => val,
         Err(err) => panic!("failed to open file: {}", err),

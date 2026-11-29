@@ -358,7 +358,7 @@ fn parse_iota_abstraction_node(
         }
         None => return Err(UnexpectedEOFError),
     };
-    // parse and verify existence of integer literal
+    // parse and verify existence of string literal
     let literal = match state.advance() {
         Some(Token::String {
             source: _source,
@@ -412,7 +412,7 @@ fn parse_omega_abstraction_node(
         }
         None => return Err(UnexpectedEOFError),
     };
-    // parse and verify existence of integer literal
+    // parse and verify existence of string literal
     let path = match state.advance() {
         Some(Token::String {
             source: _source,
@@ -496,7 +496,7 @@ fn parse_rho_abstraction_node(
         }
         None => return Err(UnexpectedEOFError),
     };
-    // parse and verify existence of integer literal
+    // parse and verify existence of string literal
     let literal = match state.advance() {
         Some(Token::String {
             source: _source,
