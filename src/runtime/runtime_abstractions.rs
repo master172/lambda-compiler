@@ -34,7 +34,13 @@ impl PhiValid for Box<AtomicASTNode> {
 
 impl PhiValid for OmegaAbstractionASTNode {
     fn phi_string(&self) -> Result<String, RuntimeErrors> {
-        todo!()
+        let mut pretty_printer: PrettyPrinter = PrettyPrinter {
+            print_defintion: false,
+        };
+        let resultant = pretty_printer
+            .visit_omega_abstraction(self)
+            .map_err(|_| RuntimeErrors::FailedAbstractionPrint);
+        resultant
     }
 }
 
