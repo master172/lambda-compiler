@@ -6,8 +6,9 @@ use crate::{
             Atom::{AtomicExpression, Identifier},
             AtomicASTNode, ExpressionASTNode,
             Expressions::{
-                self, Abstraction, Application, IotaAbstraction, OmegaAbstraction, PhiAbstraction,
-                PsiAbstraction, RhoAbstraction, TauAbstraction,
+                self, Abstraction, Application, DeltaAbstraction, EpsilonAbstraction,
+                EtaAbstraction, IotaAbstraction, OmegaAbstraction, PhiAbstraction, PsiAbstraction,
+                RhoAbstraction, TauAbstraction, XiAbstraction,
             },
             ProgramASTNode,
             Statemets::{Definition, ImportStatement, StatementExpression},
@@ -121,7 +122,31 @@ pub fn reduce_expression_once<R: Runtime>(
             expression.expression = replacement.expression;
             modified = true;
         }
+        XiAbstraction(abstraction) => {
+            let replacement = reduce_input_once(abstraction, runtime)?;
+            expression.expression = replacement.expression;
+            modified = true;
+        }
+        EtaAbstraction(abstraction) => {
+            let replacement = reduce_input_once(abstraction, runtime)?;
+            expression.expression = replacement.expression;
+            modified = true;
+        }
+        EpsilonAbstraction(abstraction) => {
+            let replacement = reduce_input_once(abstraction, runtime)?;
+            expression.expression = replacement.expression;
+            modified = true;
+        }
         OmegaAbstraction(abstraction) => {
+            modified = reduce_abstraction_once(
+                abstraction,
+                definitions,
+                bound_variables,
+                name_generator,
+                runtime,
+            )?
+        }
+        DeltaAbstraction(abstraction) => {
             modified = reduce_abstraction_once(
                 abstraction,
                 definitions,
@@ -182,7 +207,25 @@ pub fn reduce_abstraction_once<T: AbstractionReducable, R: Runtime>(
             *abstraction.expression_mut() = replacement.expression;
             Ok(true)
         }
+        XiAbstraction(inner) => {
+            let replacement = reduce_input_once(inner, runtime)?;
+            *abstraction.expression_mut() = replacement.expression;
+            Ok(true)
+        }
+        EtaAbstraction(inner) => {
+            let replacement = reduce_input_once(inner, runtime)?;
+            *abstraction.expression_mut() = replacement.expression;
+            Ok(true)
+        }
+        EpsilonAbstraction(inner) => {
+            let replacement = reduce_input_once(inner, runtime)?;
+            *abstraction.expression_mut() = replacement.expression;
+            Ok(true)
+        }
         OmegaAbstraction(inner) => {
+            reduce_abstraction_once(inner, definitions, bound_variables, name_generator, runtime)
+        }
+        DeltaAbstraction(inner) => {
             reduce_abstraction_once(inner, definitions, bound_variables, name_generator, runtime)
         }
         Application(_) => reduce_application_once(
@@ -316,8 +359,39 @@ pub fn reduce_application_once<R: Runtime>(
                     )
                 }
             }
-            //phi, tau, rho, iota are not beta reduced
-            PsiAbstraction(_) | TauAbstraction(_) | RhoAbstraction(_) | IotaAbstraction(_) => None,
+            DeltaAbstraction(abstraction) => {
+                // here we handle the reduction of phi abstractions
+                if inner_application.right.is_empty() {
+                    None
+                } else {
+                    // if it could be reduced we just reduce it and return true
+                    if reduce_atomic_once(
+                        &mut inner_application.right[0],
+                        definitions,
+                        bound_variables,
+                        name_generator,
+                        runtime,
+                    )? {
+                        return Ok(true);
+                    }
+                    // otherwise tell the runtime to do something with it, and then beta reduce it
+                    runtime.delta(abstraction.resource_id, &inner_application.right[0])?;
+
+                    abstraction.beta_reduce(
+                        &mut inner_application.right,
+                        definitions,
+                        name_generator,
+                    )
+                }
+            }
+            //phi, tau, rho, iota, xi, eta, epsilon are not beta reduced
+            PsiAbstraction(_)
+            | TauAbstraction(_)
+            | RhoAbstraction(_)
+            | IotaAbstraction(_)
+            | XiAbstraction(_)
+            | EtaAbstraction(_)
+            | EpsilonAbstraction(_) => None,
             Application(_) => None,
         },
         _ => None,
@@ -413,8 +487,24 @@ pub fn substitute_expression(
                 name_generator,
             );
         }
+        // same here
+        DeltaAbstraction(abstraction) => {
+            substitute_abstraction(
+                abstraction,
+                replacement,
+                definitions,
+                target,
+                name_generator,
+            );
+        }
         // no function body nothing to substitute
-        PsiAbstraction(_) | TauAbstraction(_) | RhoAbstraction(_) | IotaAbstraction(_) => {}
+        PsiAbstraction(_)
+        | TauAbstraction(_)
+        | RhoAbstraction(_)
+        | IotaAbstraction(_)
+        | XiAbstraction(_)
+        | EtaAbstraction(_)
+        | EpsilonAbstraction(_) => {}
         Application(application) => {
             substitute_atomic(
                 &mut application.left,

@@ -1,8 +1,9 @@
 use crate::parser::definitions::{
-    AbstractionASTNode, ApplicationASTNode, AtomicASTNode, DefinitionASTNode, ExpressionASTNode,
+    AbstractionASTNode, ApplicationASTNode, AtomicASTNode, DefinitionASTNode,
+    DeltaAbstractionASTNode, EpsilonAbstractionASTNode, EtaAbstractionASTNode, ExpressionASTNode,
     IdentifierASTNode, ImportASTNode, IotaAbstractionASTNode, OmegaAbstractionASTNode,
     PhiAbstractionASTNode, ProgramASTNode, PsiAbstractionASTNode, RhoAbstractionASTNode,
-    StatementASTNode, TauAbstractionASTNode,
+    StatementASTNode, TauAbstractionASTNode, XiAbstractionASTNode,
 };
 
 pub trait Visitor<'ast, R, E> {
@@ -18,6 +19,10 @@ pub trait Visitor<'ast, R, E> {
     fn visit_rho_abstraction(&mut self, node: &'ast RhoAbstractionASTNode) -> Result<R, E>;
     fn visit_omega_abstraction(&mut self, node: &'ast OmegaAbstractionASTNode) -> Result<R, E>;
     fn visit_iota_abstraction(&mut self, node: &'ast IotaAbstractionASTNode) -> Result<R, E>;
+    fn visit_xi_abstraction(&mut self, node: &'ast XiAbstractionASTNode) -> Result<R, E>;
+    fn visit_eta_abstraction(&mut self, node: &'ast EtaAbstractionASTNode) -> Result<R, E>;
+    fn visit_delta_abstraction(&mut self, node: &'ast DeltaAbstractionASTNode) -> Result<R, E>;
+    fn visit_epsilon_abstraction(&mut self, node: &'ast EpsilonAbstractionASTNode) -> Result<R, E>;
     fn visit_application(&mut self, node: &'ast ApplicationASTNode) -> Result<R, E>;
     fn visit_identifier(&mut self, node: &'ast IdentifierASTNode) -> Result<R, E>;
     fn visit_atomic(&mut self, node: &'ast AtomicASTNode) -> Result<R, E>;
@@ -36,6 +41,13 @@ pub trait MutableVisitor<'ast, R, E> {
     fn visit_rho_abstraction(&mut self, node: &'ast mut RhoAbstractionASTNode) -> Result<R, E>;
     fn visit_omega_abstraction(&mut self, node: &'ast mut OmegaAbstractionASTNode) -> Result<R, E>;
     fn visit_iota_abstraction(&mut self, node: &'ast mut IotaAbstractionASTNode) -> Result<R, E>;
+    fn visit_xi_abstraction(&mut self, node: &'ast mut XiAbstractionASTNode) -> Result<R, E>;
+    fn visit_eta_abstraction(&mut self, node: &'ast mut EtaAbstractionASTNode) -> Result<R, E>;
+    fn visit_delta_abstraction(&mut self, node: &'ast mut DeltaAbstractionASTNode) -> Result<R, E>;
+    fn visit_epsilon_abstraction(
+        &mut self,
+        node: &'ast mut EpsilonAbstractionASTNode,
+    ) -> Result<R, E>;
     fn visit_application(&mut self, node: &'ast mut ApplicationASTNode) -> Result<R, E>;
     fn visit_identifier(&mut self, node: &'ast mut IdentifierASTNode) -> Result<R, E>;
     fn visit_atomic(&mut self, node: &'ast mut AtomicASTNode) -> Result<R, E>;

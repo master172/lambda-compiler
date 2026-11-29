@@ -1,8 +1,8 @@
 use crate::{
     parser::definitions::{
-        AtomicASTNode, EpsilonAbstractionASTNode, EtaAbstractionASTNode, IotaAbstractionASTNode,
-        OmegaAbstractionASTNode, PhiAbstractionASTNode, PsiAbstractionASTNode,
-        RhoAbstractionASTNode, TauAbstractionASTNode, XiAbstractionASTNode,
+        AtomicASTNode, DeltaAbstractionASTNode, EpsilonAbstractionASTNode, EtaAbstractionASTNode,
+        IotaAbstractionASTNode, OmegaAbstractionASTNode, PhiAbstractionASTNode,
+        PsiAbstractionASTNode, RhoAbstractionASTNode, TauAbstractionASTNode, XiAbstractionASTNode,
     },
     pretty_printer::definitions::PrettyPrinter,
     runtime::definitions::{InputReducable, PhiValid, RuntimeErrors},
@@ -21,6 +21,7 @@ impl PhiValid for PhiAbstractionASTNode {
     }
 }
 
+// this maybe the only one required for all i know among Phi Valid
 impl PhiValid for Box<AtomicASTNode> {
     fn phi_string(&self) -> Result<String, RuntimeErrors> {
         let mut pretty_printer: PrettyPrinter = PrettyPrinter {
@@ -40,6 +41,18 @@ impl PhiValid for OmegaAbstractionASTNode {
         };
         let resultant = pretty_printer
             .visit_omega_abstraction(self)
+            .map_err(|_| RuntimeErrors::FailedAbstractionPrint);
+        resultant
+    }
+}
+
+impl PhiValid for DeltaAbstractionASTNode {
+    fn phi_string(&self) -> Result<String, RuntimeErrors> {
+        let mut pretty_printer: PrettyPrinter = PrettyPrinter {
+            print_defintion: false,
+        };
+        let resultant = pretty_printer
+            .visit_delta_abstraction(self)
             .map_err(|_| RuntimeErrors::FailedAbstractionPrint);
         resultant
     }

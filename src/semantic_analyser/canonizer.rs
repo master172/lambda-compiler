@@ -2,8 +2,9 @@ use crate::{
     parser::definitions::{
         Atom::{AtomicExpression, Identifier},
         Expressions::{
-            Abstraction, Application, IotaAbstraction, OmegaAbstraction, PhiAbstraction,
-            PsiAbstraction, RhoAbstraction, TauAbstraction,
+            self, Abstraction, Application, DeltaAbstraction, EpsilonAbstraction, EtaAbstraction,
+            IotaAbstraction, OmegaAbstraction, PhiAbstraction, PsiAbstraction, RhoAbstraction,
+            TauAbstraction, XiAbstraction,
         },
         ProgramASTNode,
         Statemets::{Definition, ImportStatement, StatementExpression},
@@ -105,17 +106,8 @@ impl<'ast> MutableVisitor<'ast, (), SemanticErrors> for Canonicalizer {
         &mut self,
         node: &'ast mut crate::parser::definitions::ExpressionASTNode,
     ) -> Result<(), SemanticErrors> {
-        match &mut node.expression {
-            Abstraction(abstraction) => abstraction.accept_mut(self)?,
-            Application(application) => application.accept_mut(self)?,
-            PhiAbstraction(abstraction) => abstraction.accept_mut(self)?,
-            PsiAbstraction(abstraction) => abstraction.accept_mut(self)?,
-            TauAbstraction(abstraction) => abstraction.accept_mut(self)?,
-            RhoAbstraction(abstraction) => abstraction.accept_mut(self)?,
-            IotaAbstraction(abstraction) => abstraction.accept_mut(self)?,
-            OmegaAbstraction(abstraction) => abstraction.accept_mut(self)?,
-        }
-        Ok(())
+        let result = canonizer_expression_helper(&mut node.expression, self);
+        result
     }
 
     fn visit_abstraction(
@@ -124,16 +116,7 @@ impl<'ast> MutableVisitor<'ast, (), SemanticErrors> for Canonicalizer {
     ) -> Result<(), SemanticErrors> {
         self.bound_variables.push(node.identifier.name.clone());
 
-        let result = match node.expression.as_mut() {
-            Abstraction(abstraction) => abstraction.accept_mut(self),
-            Application(application) => application.accept_mut(self),
-            PhiAbstraction(abstraction) => abstraction.accept_mut(self),
-            PsiAbstraction(abstraction) => abstraction.accept_mut(self),
-            TauAbstraction(abstraction) => abstraction.accept_mut(self),
-            RhoAbstraction(abstraction) => abstraction.accept_mut(self),
-            IotaAbstraction(abstraction) => abstraction.accept_mut(self),
-            OmegaAbstraction(abstraction) => abstraction.accept_mut(self),
-        };
+        let result = canonizer_expression_helper(node.expression.as_mut(), self);
 
         self.bound_variables.pop();
         result
@@ -145,16 +128,7 @@ impl<'ast> MutableVisitor<'ast, (), SemanticErrors> for Canonicalizer {
     ) -> Result<(), SemanticErrors> {
         self.bound_variables.push(node.identifier.name.clone());
 
-        let result = match node.expression.as_mut() {
-            Abstraction(abstraction) => abstraction.accept_mut(self),
-            Application(application) => application.accept_mut(self),
-            PhiAbstraction(abstraction) => abstraction.accept_mut(self),
-            PsiAbstraction(abstraction) => abstraction.accept_mut(self),
-            TauAbstraction(abstraction) => abstraction.accept_mut(self),
-            RhoAbstraction(abstraction) => abstraction.accept_mut(self),
-            IotaAbstraction(abstraction) => abstraction.accept_mut(self),
-            OmegaAbstraction(abstraction) => abstraction.accept_mut(self),
-        };
+        let result = canonizer_expression_helper(node.expression.as_mut(), self);
 
         self.bound_variables.pop();
         result
@@ -203,16 +177,43 @@ impl<'ast> MutableVisitor<'ast, (), SemanticErrors> for Canonicalizer {
         // so it follows regular abstraction rules
         self.bound_variables.push(node.identifier.name.clone());
 
-        let result = match node.expression.as_mut() {
-            Abstraction(abstraction) => abstraction.accept_mut(self),
-            Application(application) => application.accept_mut(self),
-            PhiAbstraction(abstraction) => abstraction.accept_mut(self),
-            PsiAbstraction(abstraction) => abstraction.accept_mut(self),
-            TauAbstraction(abstraction) => abstraction.accept_mut(self),
-            RhoAbstraction(abstraction) => abstraction.accept_mut(self),
-            IotaAbstraction(abstraction) => abstraction.accept_mut(self),
-            OmegaAbstraction(abstraction) => abstraction.accept_mut(self),
-        };
+        let result = canonizer_expression_helper(node.expression.as_mut(), self);
+
+        self.bound_variables.pop();
+        result
+    }
+
+    fn visit_xi_abstraction(
+        &mut self,
+        _node: &'ast mut crate::parser::definitions::XiAbstractionASTNode,
+    ) -> Result<(), SemanticErrors> {
+        // same as all input abstractions
+        Ok(())
+    }
+
+    fn visit_eta_abstraction(
+        &mut self,
+        _node: &'ast mut crate::parser::definitions::EtaAbstractionASTNode,
+    ) -> Result<(), SemanticErrors> {
+        Ok(())
+    }
+
+    fn visit_epsilon_abstraction(
+        &mut self,
+        _node: &'ast mut crate::parser::definitions::EpsilonAbstractionASTNode,
+    ) -> Result<(), SemanticErrors> {
+        Ok(())
+    }
+
+    fn visit_delta_abstraction(
+        &mut self,
+        node: &'ast mut crate::parser::definitions::DeltaAbstractionASTNode,
+    ) -> Result<(), SemanticErrors> {
+        // unlike all other network abstractions this one has an identifier and an expression
+        // so it follows regular abstraction rules
+        self.bound_variables.push(node.identifier.name.clone());
+
+        let result = canonizer_expression_helper(node.expression.as_mut(), self);
 
         self.bound_variables.pop();
         result
@@ -262,4 +263,25 @@ impl<'ast> MutableVisitor<'ast, (), SemanticErrors> for Canonicalizer {
         // Semantic analysis has already validated them.
         Ok(())
     }
+}
+
+fn canonizer_expression_helper(
+    expression: &mut Expressions,
+    canonicalizer: &mut Canonicalizer,
+) -> Result<(), SemanticErrors> {
+    let result = match expression {
+        Abstraction(abstraction) => abstraction.accept_mut(canonicalizer),
+        Application(application) => application.accept_mut(canonicalizer),
+        PhiAbstraction(abstraction) => abstraction.accept_mut(canonicalizer),
+        PsiAbstraction(abstraction) => abstraction.accept_mut(canonicalizer),
+        TauAbstraction(abstraction) => abstraction.accept_mut(canonicalizer),
+        RhoAbstraction(abstraction) => abstraction.accept_mut(canonicalizer),
+        IotaAbstraction(abstraction) => abstraction.accept_mut(canonicalizer),
+        OmegaAbstraction(abstraction) => abstraction.accept_mut(canonicalizer),
+        XiAbstraction(abstraction) => abstraction.accept_mut(canonicalizer),
+        EtaAbstraction(abstraction) => abstraction.accept_mut(canonicalizer),
+        DeltaAbstraction(abstraction) => abstraction.accept_mut(canonicalizer),
+        EpsilonAbstraction(abstraction) => abstraction.accept_mut(canonicalizer),
+    };
+    result
 }

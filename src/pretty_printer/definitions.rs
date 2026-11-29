@@ -2,8 +2,9 @@ use crate::{
     parser::definitions::{
         Atom::{AtomicExpression, Identifier},
         Expressions::{
-            Abstraction, Application, IotaAbstraction, OmegaAbstraction, PhiAbstraction,
-            PsiAbstraction, RhoAbstraction, TauAbstraction,
+            self, Abstraction, Application, DeltaAbstraction, EpsilonAbstraction, EtaAbstraction,
+            IotaAbstraction, OmegaAbstraction, PhiAbstraction, PsiAbstraction, RhoAbstraction,
+            TauAbstraction, XiAbstraction,
         },
         Statemets::{Definition, ImportStatement, StatementExpression},
     },
@@ -77,17 +78,7 @@ impl<'ast> Visitor<'ast, String, ()> for PrettyPrinter {
         &mut self,
         node: &'ast crate::parser::definitions::ExpressionASTNode,
     ) -> Result<String, ()> {
-        let mut resultant: String = String::new();
-        match &node.expression {
-            Abstraction(abstraction) => resultant += &abstraction.accept(self)?,
-            Application(application) => resultant += &application.accept(self)?,
-            PhiAbstraction(abstraction) => resultant += &abstraction.accept(self)?,
-            PsiAbstraction(abstraction) => resultant += &abstraction.accept(self)?,
-            TauAbstraction(abstraction) => resultant += &abstraction.accept(self)?,
-            OmegaAbstraction(abstraction) => resultant += &abstraction.accept(self)?,
-            IotaAbstraction(abstraction) => resultant += &abstraction.accept(self)?,
-            RhoAbstraction(abstraction) => resultant += &abstraction.accept(self)?,
-        }
+        let resultant = abstraction_expression_helper(&node.expression, self)?;
         Ok(resultant)
     }
 
@@ -95,17 +86,7 @@ impl<'ast> Visitor<'ast, String, ()> for PrettyPrinter {
         &mut self,
         node: &'ast crate::parser::definitions::AbstractionASTNode,
     ) -> Result<String, ()> {
-        let mut resultant: String = String::new();
-        match &node.expression.as_ref() {
-            Abstraction(abstraction) => resultant += &abstraction.accept(self)?,
-            Application(application) => resultant += &application.accept(self)?,
-            PhiAbstraction(abstraction) => resultant += &abstraction.accept(self)?,
-            PsiAbstraction(abstraction) => resultant += &abstraction.accept(self)?,
-            TauAbstraction(abstraction) => resultant += &abstraction.accept(self)?,
-            OmegaAbstraction(abstraction) => resultant += &abstraction.accept(self)?,
-            IotaAbstraction(abstraction) => resultant += &abstraction.accept(self)?,
-            RhoAbstraction(abstraction) => resultant += &abstraction.accept(self)?,
-        };
+        let resultant = abstraction_expression_helper(node.expression.as_ref(), self)?;
         Ok(format!("λ{}.{resultant}", &node.identifier.name))
     }
 
@@ -113,17 +94,7 @@ impl<'ast> Visitor<'ast, String, ()> for PrettyPrinter {
         &mut self,
         node: &'ast crate::parser::definitions::PhiAbstractionASTNode,
     ) -> Result<String, ()> {
-        let mut resultant: String = String::new();
-        match &node.expression.as_ref() {
-            Abstraction(abstraction) => resultant += &abstraction.accept(self)?,
-            Application(application) => resultant += &application.accept(self)?,
-            PhiAbstraction(abstraction) => resultant += &abstraction.accept(self)?,
-            PsiAbstraction(abstraction) => resultant += &abstraction.accept(self)?,
-            TauAbstraction(abstraction) => resultant += &abstraction.accept(self)?,
-            OmegaAbstraction(abstraction) => resultant += &abstraction.accept(self)?,
-            IotaAbstraction(abstraction) => resultant += &abstraction.accept(self)?,
-            RhoAbstraction(abstraction) => resultant += &abstraction.accept(self)?,
-        };
+        let resultant = abstraction_expression_helper(node.expression.as_ref(), self)?;
         Ok(format!(
             "φ({}) {}.{resultant}",
             &node.communication_stream_id, &node.identifier.name
@@ -141,7 +112,7 @@ impl<'ast> Visitor<'ast, String, ()> for PrettyPrinter {
         &mut self,
         node: &'ast crate::parser::definitions::TauAbstractionASTNode,
     ) -> Result<String, ()> {
-        Ok(format!("τ({},{})", &node.path, &node.access_mode))
+        Ok(format!("τ({} {})", &node.path, &node.access_mode))
     }
 
     fn visit_iota_abstraction(
@@ -155,7 +126,11 @@ impl<'ast> Visitor<'ast, String, ()> for PrettyPrinter {
         &mut self,
         node: &'ast crate::parser::definitions::OmegaAbstractionASTNode,
     ) -> Result<String, ()> {
-        Ok(format!("ω({},{})", &node.path, &node.write_mode))
+        let resultant = abstraction_expression_helper(node.expression.as_ref(), self)?;
+        Ok(format!(
+            "ω({} {}) {}. {resultant}",
+            &node.path, &node.write_mode, &node.identifier.name
+        ))
     }
 
     fn visit_rho_abstraction(
@@ -165,26 +140,52 @@ impl<'ast> Visitor<'ast, String, ()> for PrettyPrinter {
         Ok(format!("ρ({})", &node.path))
     }
 
+    fn visit_xi_abstraction(
+        &mut self,
+        node: &'ast crate::parser::definitions::XiAbstractionASTNode,
+    ) -> Result<String, ()> {
+        Ok(format!(
+            "ξ({} {} {})",
+            &node.resource_id, &node.access_mode, &node.address
+        ))
+    }
+
+    fn visit_eta_abstraction(
+        &mut self,
+        node: &'ast crate::parser::definitions::EtaAbstractionASTNode,
+    ) -> Result<String, ()> {
+        Ok(format!("η({})", &node.resource_id))
+    }
+
+    fn visit_delta_abstraction(
+        &mut self,
+        node: &'ast crate::parser::definitions::DeltaAbstractionASTNode,
+    ) -> Result<String, ()> {
+        let resultant = abstraction_expression_helper(node.expression.as_ref(), self)?;
+        Ok(format!(
+            "δ({}) {}. {resultant}",
+            &node.resource_id, &node.identifier.name
+        ))
+    }
+
+    fn visit_epsilon_abstraction(
+        &mut self,
+        node: &'ast crate::parser::definitions::EpsilonAbstractionASTNode,
+    ) -> Result<String, ()> {
+        Ok(format!("ε({})", node.resource_id))
+    }
+
     fn visit_application(
         &mut self,
         node: &'ast crate::parser::definitions::ApplicationASTNode,
     ) -> Result<String, ()> {
-        let mut resultant: String;
-        let len = node.right.len();
-        if len == 0 {
-            resultant = format!("{}", &node.left.accept(self)?);
-        } else {
-            resultant = format!("{} ", &node.left.accept(self)?);
+        let mut resultant = vec![node.left.accept(self)?];
+
+        for item in &node.right {
+            resultant.push(item.accept(self)?);
         }
 
-        for (index, item) in node.right.iter().enumerate() {
-            if index == len - 1 {
-                resultant += &format!("{}", &item.accept(self)?);
-            } else {
-                resultant += &format!("{} ", &item.accept(self)?);
-            }
-        }
-        Ok(resultant)
+        Ok(resultant.join(" "))
     }
 
     // visit atomic is also just a simple delegator and adder
@@ -208,4 +209,25 @@ impl<'ast> Visitor<'ast, String, ()> for PrettyPrinter {
     ) -> Result<String, ()> {
         Ok(format!("{}", &node.name))
     }
+}
+
+fn abstraction_expression_helper(
+    expression: &Expressions,
+    node: &mut PrettyPrinter,
+) -> Result<String, ()> {
+    let resultant = match expression {
+        Abstraction(abstraction) => abstraction.accept(node)?,
+        Application(application) => application.accept(node)?,
+        PhiAbstraction(abstraction) => abstraction.accept(node)?,
+        PsiAbstraction(abstraction) => abstraction.accept(node)?,
+        TauAbstraction(abstraction) => abstraction.accept(node)?,
+        OmegaAbstraction(abstraction) => abstraction.accept(node)?,
+        IotaAbstraction(abstraction) => abstraction.accept(node)?,
+        RhoAbstraction(abstraction) => abstraction.accept(node)?,
+        XiAbstraction(abstraction) => abstraction.accept(node)?,
+        EtaAbstraction(abstraction) => abstraction.accept(node)?,
+        DeltaAbstraction(abstraction) => abstraction.accept(node)?,
+        EpsilonAbstraction(abstraction) => abstraction.accept(node)?,
+    };
+    Ok(resultant)
 }

@@ -4,8 +4,9 @@ use crate::{
         Atom::{AtomicExpression, Identifier},
         AtomicASTNode, DefinitionASTNode, ExpressionASTNode,
         Expressions::{
-            Abstraction, Application, IotaAbstraction, OmegaAbstraction, PhiAbstraction,
-            PsiAbstraction, RhoAbstraction, TauAbstraction,
+            self, Abstraction, Application, DeltaAbstraction, EpsilonAbstraction, EtaAbstraction,
+            IotaAbstraction, OmegaAbstraction, PhiAbstraction, PsiAbstraction, RhoAbstraction,
+            TauAbstraction, XiAbstraction,
         },
         IdentifierASTNode, ProgramASTNode, StatementASTNode,
         Statemets::{Definition, ImportStatement, StatementExpression},
@@ -246,32 +247,14 @@ impl<'table, 'ast> Visitor<'ast, (), SemanticErrors> for Analyser<'table> {
 
     fn visit_expression(&mut self, node: &'ast ExpressionASTNode) -> Result<(), SemanticErrors> {
         //just delegation again
-        match &node.expression {
-            Abstraction(abstraction) => abstraction.accept(self)?,
-            Application(application) => application.accept(self)?,
-            PhiAbstraction(abstraction) => abstraction.accept(self)?,
-            PsiAbstraction(abstraction) => abstraction.accept(self)?,
-            TauAbstraction(abstraction) => abstraction.accept(self)?,
-            IotaAbstraction(abstraction) => abstraction.accept(self)?,
-            OmegaAbstraction(abstraction) => abstraction.accept(self)?,
-            RhoAbstraction(abstraction) => abstraction.accept(self)?,
-        }
-        Ok(())
+        let result = canonizer_expression_helper(&node.expression, self);
+        result
     }
 
     fn visit_abstraction(&mut self, node: &'ast AbstractionASTNode) -> Result<(), SemanticErrors> {
         //this is mostly delegation again and some variable bound checking
         self.bound_variables.push(node.identifier.name.clone());
-        let result = match &node.expression.as_ref() {
-            Abstraction(abstraction) => abstraction.accept(self),
-            Application(application) => application.accept(self),
-            PhiAbstraction(abstraction) => abstraction.accept(self),
-            PsiAbstraction(abstraction) => abstraction.accept(self),
-            TauAbstraction(abstraction) => abstraction.accept(self),
-            IotaAbstraction(abstraction) => abstraction.accept(self),
-            OmegaAbstraction(abstraction) => abstraction.accept(self),
-            RhoAbstraction(abstraction) => abstraction.accept(self),
-        };
+        let result = canonizer_expression_helper(node.expression.as_ref(), self);
         self.bound_variables.pop();
         result
     }
@@ -283,16 +266,7 @@ impl<'table, 'ast> Visitor<'ast, (), SemanticErrors> for Analyser<'table> {
         // basically all runtime abstractions are the same for semantic analysis
         // this is mostly delegation again and some variable bound checking
         self.bound_variables.push(node.identifier.name.clone());
-        let result = match &node.expression.as_ref() {
-            Abstraction(abstraction) => abstraction.accept(self),
-            Application(application) => application.accept(self),
-            PhiAbstraction(abstraction) => abstraction.accept(self),
-            PsiAbstraction(abstraction) => abstraction.accept(self),
-            TauAbstraction(abstraction) => abstraction.accept(self),
-            IotaAbstraction(abstraction) => abstraction.accept(self),
-            OmegaAbstraction(abstraction) => abstraction.accept(self),
-            RhoAbstraction(abstraction) => abstraction.accept(self),
-        };
+        let result = canonizer_expression_helper(node.expression.as_ref(), self);
         self.bound_variables.pop();
         result
     }
@@ -355,16 +329,40 @@ impl<'table, 'ast> Visitor<'ast, (), SemanticErrors> for Analyser<'table> {
     ) -> Result<(), SemanticErrors> {
         // this is a write node like phi, so it follows the same logic
         self.bound_variables.push(node.identifier.name.clone());
-        let result = match &node.expression.as_ref() {
-            Abstraction(abstraction) => abstraction.accept(self),
-            Application(application) => application.accept(self),
-            PhiAbstraction(abstraction) => abstraction.accept(self),
-            PsiAbstraction(abstraction) => abstraction.accept(self),
-            TauAbstraction(abstraction) => abstraction.accept(self),
-            IotaAbstraction(abstraction) => abstraction.accept(self),
-            OmegaAbstraction(abstraction) => abstraction.accept(self),
-            RhoAbstraction(abstraction) => abstraction.accept(self),
-        };
+        let result = canonizer_expression_helper(node.expression.as_ref(), self);
+        self.bound_variables.pop();
+        result
+    }
+
+    fn visit_xi_abstraction(
+        &mut self,
+        _node: &'ast crate::parser::definitions::XiAbstractionASTNode,
+    ) -> Result<(), SemanticErrors> {
+        // same for all input files nothing to semantically anaslyse here
+        Ok(())
+    }
+
+    fn visit_eta_abstraction(
+        &mut self,
+        _node: &'ast crate::parser::definitions::EtaAbstractionASTNode,
+    ) -> Result<(), SemanticErrors> {
+        Ok(())
+    }
+
+    fn visit_epsilon_abstraction(
+        &mut self,
+        _node: &'ast crate::parser::definitions::EpsilonAbstractionASTNode,
+    ) -> Result<(), SemanticErrors> {
+        Ok(())
+    }
+
+    fn visit_delta_abstraction(
+        &mut self,
+        node: &'ast crate::parser::definitions::DeltaAbstractionASTNode,
+    ) -> Result<(), SemanticErrors> {
+        // this is a write node like phi, so it follows the same logic
+        self.bound_variables.push(node.identifier.name.clone());
+        let result = canonizer_expression_helper(node.expression.as_ref(), self);
         self.bound_variables.pop();
         result
     }
@@ -388,4 +386,25 @@ impl<'table, 'ast> Visitor<'ast, (), SemanticErrors> for Analyser<'table> {
 
         Ok(())
     }
+}
+
+fn canonizer_expression_helper(
+    expression: &Expressions,
+    analyser: &mut Analyser,
+) -> Result<(), SemanticErrors> {
+    let result = match expression {
+        Abstraction(abstraction) => abstraction.accept(analyser),
+        Application(application) => application.accept(analyser),
+        PhiAbstraction(abstraction) => abstraction.accept(analyser),
+        PsiAbstraction(abstraction) => abstraction.accept(analyser),
+        TauAbstraction(abstraction) => abstraction.accept(analyser),
+        RhoAbstraction(abstraction) => abstraction.accept(analyser),
+        IotaAbstraction(abstraction) => abstraction.accept(analyser),
+        OmegaAbstraction(abstraction) => abstraction.accept(analyser),
+        XiAbstraction(abstraction) => abstraction.accept(analyser),
+        EtaAbstraction(abstraction) => abstraction.accept(analyser),
+        DeltaAbstraction(abstraction) => abstraction.accept(analyser),
+        EpsilonAbstraction(abstraction) => abstraction.accept(analyser),
+    };
+    result
 }

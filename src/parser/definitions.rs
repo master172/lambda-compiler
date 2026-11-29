@@ -51,6 +51,10 @@ pub enum Expressions {
     OmegaAbstraction(OmegaAbstractionASTNode),
     IotaAbstraction(IotaAbstractionASTNode),
     RhoAbstraction(RhoAbstractionASTNode),
+    XiAbstraction(XiAbstractionASTNode),
+    EtaAbstraction(EtaAbstractionASTNode),
+    DeltaAbstraction(DeltaAbstractionASTNode),
+    EpsilonAbstraction(EpsilonAbstractionASTNode),
     Application(ApplicationASTNode),
 }
 
@@ -595,5 +599,69 @@ impl<'ast> Visitable<'ast> for RhoAbstractionASTNode {
         V: visitor::definitons::MutableVisitor<'ast, R, E>,
     {
         visitor.visit_rho_abstraction(self)
+    }
+}
+
+impl<'ast> Visitable<'ast> for XiAbstractionASTNode {
+    fn accept<V, R, E>(&'ast self, visitor: &mut V) -> Result<R, E>
+    where
+        V: visitor::definitons::Visitor<'ast, R, E>,
+    {
+        visitor.visit_xi_abstraction(self)
+    }
+
+    fn accept_mut<V, R, E>(&'ast mut self, visitor: &mut V) -> Result<R, E>
+    where
+        V: visitor::definitons::MutableVisitor<'ast, R, E>,
+    {
+        visitor.visit_xi_abstraction(self)
+    }
+}
+
+impl<'ast> Visitable<'ast> for EtaAbstractionASTNode {
+    fn accept<V, R, E>(&'ast self, visitor: &mut V) -> Result<R, E>
+    where
+        V: visitor::definitons::Visitor<'ast, R, E>,
+    {
+        visitor.visit_eta_abstraction(self)
+    }
+
+    fn accept_mut<V, R, E>(&'ast mut self, visitor: &mut V) -> Result<R, E>
+    where
+        V: visitor::definitons::MutableVisitor<'ast, R, E>,
+    {
+        visitor.visit_eta_abstraction(self)
+    }
+}
+
+impl<'ast> Visitable<'ast> for DeltaAbstractionASTNode {
+    fn accept<V, R, E>(&'ast self, visitor: &mut V) -> Result<R, E>
+    where
+        V: visitor::definitons::Visitor<'ast, R, E>,
+    {
+        visitor.visit_delta_abstraction(self)
+    }
+
+    fn accept_mut<V, R, E>(&'ast mut self, visitor: &mut V) -> Result<R, E>
+    where
+        V: visitor::definitons::MutableVisitor<'ast, R, E>,
+    {
+        visitor.visit_delta_abstraction(self)
+    }
+}
+
+impl<'ast> Visitable<'ast> for EpsilonAbstractionASTNode {
+    fn accept<V, R, E>(&'ast self, visitor: &mut V) -> Result<R, E>
+    where
+        V: visitor::definitons::Visitor<'ast, R, E>,
+    {
+        visitor.visit_epsilon_abstraction(self)
+    }
+
+    fn accept_mut<V, R, E>(&'ast mut self, visitor: &mut V) -> Result<R, E>
+    where
+        V: visitor::definitons::MutableVisitor<'ast, R, E>,
+    {
+        visitor.visit_epsilon_abstraction(self)
     }
 }

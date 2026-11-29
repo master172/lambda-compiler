@@ -5,8 +5,9 @@ use crate::{
         Atom::{AtomicExpression, Identifier},
         AtomicASTNode, ExpressionASTNode,
         Expressions::{
-            self, Abstraction, Application, IotaAbstraction, OmegaAbstraction, PhiAbstraction,
-            PsiAbstraction, RhoAbstraction, TauAbstraction,
+            self, Abstraction, Application, DeltaAbstraction, EpsilonAbstraction, EtaAbstraction,
+            IotaAbstraction, OmegaAbstraction, PhiAbstraction, PsiAbstraction, RhoAbstraction,
+            TauAbstraction, XiAbstraction,
         },
     },
     semantic_analyser::definitions::SemanticTable,
@@ -36,10 +37,14 @@ pub fn get_free_inner(expression: &Expressions, semantics: &SemanticTable) -> Ha
         }
         // input abstractions are really just placeholders until replaced by actual lambda abstractions
         // so just return an empty hashset
-        // same for tau, rho, and iota abstractions, they bind no values
-        PsiAbstraction(_) | TauAbstraction(_) | RhoAbstraction(_) | IotaAbstraction(_) => {
-            HashSet::new()
-        }
+        // same for tau, rho, iota, xi, eta, epsilon abstractions, they bind no values
+        PsiAbstraction(_)
+        | TauAbstraction(_)
+        | RhoAbstraction(_)
+        | IotaAbstraction(_)
+        | XiAbstraction(_)
+        | EtaAbstraction(_)
+        | EpsilonAbstraction(_) => HashSet::new(),
         // Omega abstractions are similar to phi abstractions
         OmegaAbstraction(abstraction) => {
             let mut variables = get_free_inner(abstraction.expression.as_ref(), &semantics);
@@ -47,7 +52,13 @@ pub fn get_free_inner(expression: &Expressions, semantics: &SemanticTable) -> Ha
             variables.remove(&abstraction.identifier.name);
             variables
         }
-
+        // so are delta abstractions
+        DeltaAbstraction(abstraction) => {
+            let mut variables = get_free_inner(abstraction.expression.as_ref(), &semantics);
+            // remove bound variables
+            variables.remove(&abstraction.identifier.name);
+            variables
+        }
         Application(application) => {
             let mut variables = free_variables_atomic(&application.left, &semantics);
 
@@ -94,10 +105,21 @@ pub fn get_all_names_inner(expression: &Expressions, hash: &mut HashSet<String>)
         }
         // input abstractions are really just placeholders until replaced by actual lambda abstractions
         // so no need to do anything with them
-        // same for tau, rho, and iota abstractions, they bind no values
-        PsiAbstraction(_) | TauAbstraction(_) | RhoAbstraction(_) | IotaAbstraction(_) => {}
+        // same for tau, rho, iota, xi, eta, and epsilon abstractions, they bind no values
+        PsiAbstraction(_)
+        | TauAbstraction(_)
+        | RhoAbstraction(_)
+        | IotaAbstraction(_)
+        | XiAbstraction(_)
+        | EtaAbstraction(_)
+        | EpsilonAbstraction(_) => {}
         // Omega abstractions are similar to phi abstractions
         OmegaAbstraction(abstraction) => {
+            hash.insert(abstraction.identifier.name.clone());
+            get_all_names_inner(&abstraction.expression, hash)
+        }
+        // same here
+        DeltaAbstraction(abstraction) => {
             hash.insert(abstraction.identifier.name.clone());
             get_all_names_inner(&abstraction.expression, hash)
         }
@@ -188,10 +210,25 @@ pub fn replace_in_expression(expression: &mut Expressions, old: &str, new: &str)
         }
         // input abstractions are really just placeholders until replaced by actual lambda abstractions
         // so no need to do anything with them
-        // same for tau, rho, and iota abstractions, they bind no values
-        PsiAbstraction(_) | TauAbstraction(_) | RhoAbstraction(_) | IotaAbstraction(_) => {}
-        // Omega ABstractions are similar to Phi asbstractions
+        // same for tau, rho, iota, xi, eta and epsilon they bind no values
+        PsiAbstraction(_)
+        | TauAbstraction(_)
+        | RhoAbstraction(_)
+        | IotaAbstraction(_)
+        | XiAbstraction(_)
+        | EtaAbstraction(_)
+        | EpsilonAbstraction(_) => {}
+        // Omega Abstractions are similar to Phi asbstractions
         OmegaAbstraction(abstraction) => {
+            // same here just plain repitition
+            if &abstraction.identifier.name == old {
+                return;
+            }
+
+            replace_in_expression(&mut abstraction.expression, old, new);
+        }
+        // Same here
+        DeltaAbstraction(abstraction) => {
             // same here just plain repitition
             if &abstraction.identifier.name == old {
                 return;
@@ -285,10 +322,35 @@ pub fn rename_conflicting_binders(
                 name_generator,
             );
         }
+        DeltaAbstraction(abstraction) => {
+            let bound = abstraction.identifier.name.clone();
+            let replacement_free = free_variables_atomic(replacement, definitions);
+
+            // if any on the free variables in the replacement contains a variable bound by the abstraction
+            if replacement_free.contains(&bound) {
+                let new_name = name_generator.get_new_name(replacement);
+
+                replace_in_expression(&mut abstraction.expression, &bound, &new_name);
+
+                abstraction.identifier.name = new_name;
+            }
+            rename_conflicting_binders(
+                &mut abstraction.expression,
+                replacement,
+                definitions,
+                name_generator,
+            );
+        }
         // input abstractions are really just placeholders until replaced by actual lambda abstractions
         // so no need to do anything with them
-        // same for tau, rho, and iota abstractions, they bind no values
-        PsiAbstraction(_) | TauAbstraction(_) | RhoAbstraction(_) | IotaAbstraction(_) => {}
+        // same for tau, rho, iota, xi, eta, and epsilon they bind no values
+        PsiAbstraction(_)
+        | TauAbstraction(_)
+        | RhoAbstraction(_)
+        | IotaAbstraction(_)
+        | XiAbstraction(_)
+        | EtaAbstraction(_)
+        | EpsilonAbstraction(_) => {}
         // Omega ABstractions are similar to Phi asbstractions
         Application(application) => {
             rename_conflicting_binders_in_atomic(

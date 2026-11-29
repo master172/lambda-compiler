@@ -111,6 +111,34 @@ fn parse_statement_node(state: &mut ParserState) -> Result<Option<StatementASTNo
             };
             statement
         }
+        Xi { .. } => {
+            let expression: ExpressionASTNode = parse_expression_node(state)?;
+            let statement: StatementASTNode = StatementASTNode {
+                statement: StatementExpression(expression),
+            };
+            statement
+        }
+        Eta { .. } => {
+            let expression: ExpressionASTNode = parse_expression_node(state)?;
+            let statement: StatementASTNode = StatementASTNode {
+                statement: StatementExpression(expression),
+            };
+            statement
+        }
+        Delta { .. } => {
+            let expression: ExpressionASTNode = parse_expression_node(state)?;
+            let statement: StatementASTNode = StatementASTNode {
+                statement: StatementExpression(expression),
+            };
+            statement
+        }
+        Epsilon { .. } => {
+            let expression: ExpressionASTNode = parse_expression_node(state)?;
+            let statement: StatementASTNode = StatementASTNode {
+                statement: StatementExpression(expression),
+            };
+            statement
+        }
         Var { .. } => match state.peek_n(1) {
             Some(Assignment { .. }) => {
                 let definition: DefinitionASTNode = parse_defintion_node(state)?;
@@ -247,6 +275,34 @@ fn parse_expression_node(state: &mut ParserState) -> Result<ExpressionASTNode, P
             let abstraction: IotaAbstractionASTNode = parse_iota_abstraction_node(state)?;
             let expression: ExpressionASTNode = ExpressionASTNode {
                 expression: definitions::Expressions::IotaAbstraction(abstraction),
+            };
+            expression
+        }
+        Some(Xi { .. }) => {
+            let abstraction: XiAbstractionASTNode = parse_xi_abstraction_node(state)?;
+            let expression: ExpressionASTNode = ExpressionASTNode {
+                expression: definitions::Expressions::XiAbstraction(abstraction),
+            };
+            expression
+        }
+        Some(Eta { .. }) => {
+            let abstraction: EtaAbstractionASTNode = parse_eta_abstraction_node(state)?;
+            let expression: ExpressionASTNode = ExpressionASTNode {
+                expression: definitions::Expressions::EtaAbstraction(abstraction),
+            };
+            expression
+        }
+        Some(Delta { .. }) => {
+            let abstraction: DeltaAbstractionASTNode = parse_delta_abstraction_node(state)?;
+            let expression: ExpressionASTNode = ExpressionASTNode {
+                expression: definitions::Expressions::DeltaAbstraction(abstraction),
+            };
+            expression
+        }
+        Some(Epsilon { .. }) => {
+            let abstraction: EpsilonAbstractionASTNode = parse_epsilon_abstraction_node(state)?;
+            let expression: ExpressionASTNode = ExpressionASTNode {
+                expression: definitions::Expressions::EpsilonAbstraction(abstraction),
             };
             expression
         }
