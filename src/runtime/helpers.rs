@@ -4,7 +4,11 @@ use crate::{
         Atom::{self},
         AtomicASTNode, ExpressionASTNode, Expressions, IdentifierASTNode,
     },
-    runtime::definitions::{LambdaFileAccessModes, RuntimeErrors, WriteMode},
+    runtime::definitions::{
+        LambdaFileAccessModes, OpenMode,
+        RuntimeErrors::{self, UnknownOpenMode},
+        WriteMode,
+    },
 };
 
 pub fn true_expression() -> ExpressionASTNode {
@@ -104,4 +108,15 @@ pub fn get_write_mode_from_string(mode: &str) -> Result<WriteMode, RuntimeErrors
     } else {
         return Err(RuntimeErrors::UnknownFileWriteMode(mode.to_string()));
     }
+}
+
+pub fn get_open_mode_from_string(mode: &str) -> Result<OpenMode, RuntimeErrors> {
+    if mode == "accept" {
+        return Ok(OpenMode::Accept);
+    } else if mode == "connect" {
+        return Ok(OpenMode::Connect);
+    } else if mode == "listen" {
+        return Ok(OpenMode::Listen);
+    }
+    return Err(UnknownOpenMode(mode.to_string()));
 }
