@@ -58,6 +58,18 @@ pub enum Token {
     Rho {
         source: SourceLocation,
     },
+    Xi {
+        source: SourceLocation,
+    },
+    Eta {
+        source: SourceLocation,
+    },
+    Delta {
+        source: SourceLocation,
+    },
+    Epsilon {
+        source: SourceLocation,
+    },
     Dot {
         source: SourceLocation,
     },
@@ -108,6 +120,10 @@ impl Token {
             Self::Omega { source } => *source,
             Self::Rho { source } => *source,
             Self::Tau { source } => *source,
+            Self::Xi { source } => *source,
+            Self::Eta { source } => *source,
+            Self::Delta { source } => *source,
+            Self::Epsilon { source } => *source,
             Self::LeftParen { source } => *source,
             Self::RightParen { source } => *source,
             Self::SemiColon { source } => *source,
