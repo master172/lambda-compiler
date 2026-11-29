@@ -381,6 +381,18 @@ pub fn match_key_word_to_token(
         "psi" => Some(Token::Psi {
             source: SourceLocation::new(line, start, column - start),
         }),
+        "tau" => Some(Token::Tau {
+            source: SourceLocation::new(line, start, column - start),
+        }),
+        "rho" => Some(Token::Rho {
+            source: SourceLocation::new(line, start, column - start),
+        }),
+        "omega" => Some(Token::Omega {
+            source: SourceLocation::new(line, start, column - start),
+        }),
+        "kappa" => Some(Token::Kappa {
+            source: SourceLocation::new(line, start, column - start),
+        }),
         _ => None,
     }
 }
