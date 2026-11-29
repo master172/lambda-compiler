@@ -109,7 +109,7 @@ pub trait Runtime {
 pub struct BasicRuntime {
     pub output_buffers: HashMap<i64, Box<dyn Write>>,
     pub input_buffers: HashMap<i64, Box<dyn BufRead>>,
-    pub files: HashMap<String, File>,
+    pub files: HashMap<String, BufReader<File>>,
     semantic_store: SemanticStore,
 }
 
@@ -220,7 +220,7 @@ impl Runtime for BasicRuntime {
                 return Ok(false_expression());
             }
         };
-        self.files.insert(path.to_string(), file);
+        self.files.insert(path.to_string(), BufReader::new(file));
         Ok(true_expression())
     }
 
@@ -236,7 +236,8 @@ impl Runtime for BasicRuntime {
         let file = self
             .files
             .get_mut(path)
-            .ok_or(RuntimeErrors::FileNotOpen(path.to_string()))?;
+            .ok_or(RuntimeErrors::FileNotOpen(path.to_string()))?
+            .get_mut();
         match mode {
             WriteMode::Append => {
                 file.seek(io::SeekFrom::End(0)).map_err(Io)?;
@@ -249,7 +250,7 @@ impl Runtime for BasicRuntime {
                 file.seek(io::SeekFrom::Start(0)).map_err(Io)?;
             }
         };
-        write!(file, "{}", string).map_err(|err| Io(err))?;
+        write!(file, "{};", string).map_err(|err| Io(err))?;
 
         Ok(())
     }
@@ -263,11 +264,10 @@ impl Runtime for BasicRuntime {
     }
 
     fn rho(&mut self, path: &str) -> Result<ExpressionASTNode, RuntimeErrors> {
-        let file = self
+        let reader = self
             .files
             .get_mut(path)
             .ok_or(RuntimeErrors::FileNotOpen(path.to_string()))?;
-        let mut reader = BufReader::new(file);
         let mut contents = String::new();
 
         let bytes_read = reader.read_line(&mut contents).map_err(Io)?;
