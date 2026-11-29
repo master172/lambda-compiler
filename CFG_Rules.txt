@@ -18,7 +18,7 @@ file_write_abstraction ::= omega "(" String, String ")"
 
 file_read_abstraction ::= rho "(" String ")"
 
-file_close_abstraction ::= kappa "(" String ")"
+file_close_abstraction ::= iota "(" String ")"
 
 file_open_abstraction ::= tau "(" String, String ")"
 
