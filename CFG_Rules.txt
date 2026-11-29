@@ -10,7 +10,17 @@ expression ::= abstraction | application
 
 abstraction ::= "lambda" Identifier "." expression | runtime_abstraction
 
-runtime_abstraction ::= output_abstraction | input_abstraction | file_abstractions
+runtime_abstraction ::= output_abstraction | input_abstraction | file_abstractions | network_abstractions
+
+network_abstractions ::= network_open_abstraction | network_close_abstraction | network_send_abstraction | network_recieve_abstraction
+
+network_open_abstraction ::= xi "(" Integer String String ")"
+
+network_close_abstraction ::= eta "(" Integer ")"
+
+network_send_abstraction ::= delta "(" Integer ")" expression
+
+network_recieve_abstraction ::= epsilon "(" Integer ")"
 
 file_abstractions ::= file_open_abstraction | file_close_abstraction | file_read_abstraction | file_write_abstraction
 
