@@ -235,9 +235,9 @@ fn parse_expression_node(state: &mut ParserState) -> Result<ExpressionASTNode, P
             expression
         }
         Some(Omega { .. }) => {
-            let abstraction: RhoAbstractionASTNode = parse_rho_abstraction_node(state)?;
+            let abstraction: OmegaAbstractionASTNode = parse_omega_abstraction_node(state)?;
             let expression: ExpressionASTNode = ExpressionASTNode {
-                expression: definitions::Expressions::RhoAbstraction(abstraction),
+                expression: definitions::Expressions::OmegaAbstraction(abstraction),
             };
             expression
         }

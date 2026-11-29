@@ -52,7 +52,7 @@ impl InputReducable for TauAbstractionASTNode {
         &self,
         runtime: &mut R,
     ) -> Result<crate::parser::definitions::ExpressionASTNode, RuntimeErrors> {
-        todo!()
+        runtime.tau(&self.path, &self.access_mode)
     }
 }
 
@@ -61,7 +61,7 @@ impl InputReducable for IotaAbstractionASTNode {
         &self,
         runtime: &mut R,
     ) -> Result<crate::parser::definitions::ExpressionASTNode, RuntimeErrors> {
-        todo!()
+        runtime.iota(&self.path)
     }
 }
 
@@ -70,6 +70,6 @@ impl InputReducable for RhoAbstractionASTNode {
         &self,
         runtime: &mut R,
     ) -> Result<crate::parser::definitions::ExpressionASTNode, RuntimeErrors> {
-        todo!()
+        runtime.rho(&self.path)
     }
 }
