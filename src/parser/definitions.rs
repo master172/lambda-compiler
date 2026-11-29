@@ -97,6 +97,30 @@ pub struct RhoAbstractionASTNode {
 }
 
 #[derive(Debug, Clone)]
+pub struct XiAbstractionASTNode {
+    pub resource_id: i64,
+    pub access_mode: String,
+    pub address: String,
+}
+
+#[derive(Debug, Clone)]
+pub struct EtaAbstractionASTNode {
+    pub resource_id: i64,
+}
+
+#[derive(Debug, Clone)]
+pub struct DeltaAbstractionASTNode {
+    pub resource_id: i64,
+    pub identifier: IdentifierASTNode,
+    pub expression: Box<Expressions>,
+}
+
+#[derive(Debug, Clone)]
+pub struct EpsilonAbstractionASTNode {
+    pub resource_id: i64,
+}
+
+#[derive(Debug, Clone)]
 pub struct ApplicationASTNode {
     pub left: Box<AtomicASTNode>,
     pub right: Vec<Box<AtomicASTNode>>,
@@ -125,6 +149,10 @@ pub enum ParserErrors {
     InvalidOmegaAbstraction { location: SourceLocation },
     InvalidRhoAbstraction { location: SourceLocation },
     InvalidIotaAbstraction { location: SourceLocation },
+    InvalidXiAbstraction { location: SourceLocation },
+    InvalidEtaAbstraction { location: SourceLocation },
+    InvalidDeltaAbstraction { location: SourceLocation },
+    InvalidEpsilonAbstraction { location: SourceLocation },
     InvalidAtomic { location: SourceLocation },
     InvalidIdentifier { location: SourceLocation },
     ExpectedDotToken { location: SourceLocation },
@@ -226,6 +254,38 @@ impl fmt::Display for ParserErrors {
                 write!(
                     f,
                     "Invalid rho abstraction at line {}, column {}",
+                    location.get_line() + 1,
+                    location.get_columm() + 1
+                )
+            }
+            ParserErrors::InvalidXiAbstraction { location } => {
+                write!(
+                    f,
+                    "Invalid xi abstraction at line {}, column {}",
+                    location.get_line() + 1,
+                    location.get_columm() + 1
+                )
+            }
+            ParserErrors::InvalidEtaAbstraction { location } => {
+                write!(
+                    f,
+                    "Invalid eta abstraction at line {}, column {}",
+                    location.get_line() + 1,
+                    location.get_columm() + 1
+                )
+            }
+            ParserErrors::InvalidDeltaAbstraction { location } => {
+                write!(
+                    f,
+                    "Invalid delta abstraction at line {}, column {}",
+                    location.get_line() + 1,
+                    location.get_columm() + 1
+                )
+            }
+            ParserErrors::InvalidEpsilonAbstraction { location } => {
+                write!(
+                    f,
+                    "Invalid epsilon abstraction at line {}, column {}",
                     location.get_line() + 1,
                     location.get_columm() + 1
                 )
