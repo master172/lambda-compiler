@@ -2,7 +2,7 @@ use crate::{
     parser::definitions::{
         AbstractionASTNode, ApplicationASTNode,
         Atom::AtomicExpression,
-        AtomicASTNode, ExpressionASTNode,
+        AtomicASTNode, DeltaAbstractionASTNode, ExpressionASTNode,
         Expressions::{self, Application},
         IdentifierASTNode, OmegaAbstractionASTNode, PhiAbstractionASTNode,
     },
@@ -110,13 +110,20 @@ impl AbstractionReducable for OmegaAbstractionASTNode {
     }
 }
 
-/*
-impl PhiAbstractionASTNode {
-    fn to_abstraction(&self) -> AbstractionASTNode {
-        AbstractionASTNode {
-            identifier: self.identifier.clone(),
-            expression: self.expression.clone(),
-        }
+impl AbstractionReducable for DeltaAbstractionASTNode {
+    fn expression(&self) -> &Expressions {
+        &self.expression
+    }
+
+    fn expression_mut(&mut self) -> &mut Expressions {
+        &mut self.expression
+    }
+
+    fn identifier(&self) -> &IdentifierASTNode {
+        &self.identifier
+    }
+
+    fn identifier_mut(&mut self) -> &mut IdentifierASTNode {
+        &mut self.identifier
     }
 }
-*/

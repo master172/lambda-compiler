@@ -104,6 +104,15 @@ pub trait Runtime {
         value: &P,
     ) -> Result<(), RuntimeErrors>;
     fn rho(&mut self, path: &str) -> Result<ExpressionASTNode, RuntimeErrors>;
+    fn xi(
+        &mut self,
+        resource_id: i64,
+        access_mode: &str,
+        address: &str,
+    ) -> Result<ExpressionASTNode, RuntimeErrors>;
+    fn eta(&mut self, resource_id: i64) -> Result<ExpressionASTNode, RuntimeErrors>;
+    fn delta<P: PhiValid>(&mut self, resource_id: i64, value: &P) -> Result<(), RuntimeErrors>;
+    fn epsilon(&mut self, resource_id: i64) -> Result<ExpressionASTNode, RuntimeErrors>;
 }
 
 pub struct BasicRuntime {
@@ -317,5 +326,26 @@ impl Runtime for BasicRuntime {
             }
         };
         Ok(expression_astnode.clone())
+    }
+
+    fn xi(
+        &mut self,
+        resource_id: i64,
+        access_mode: &str,
+        address: &str,
+    ) -> Result<ExpressionASTNode, RuntimeErrors> {
+        todo!()
+    }
+
+    fn eta(&mut self, resource_id: i64) -> Result<ExpressionASTNode, RuntimeErrors> {
+        todo!()
+    }
+
+    fn delta<P: PhiValid>(&mut self, resource_id: i64, value: &P) -> Result<(), RuntimeErrors> {
+        todo!()
+    }
+
+    fn epsilon(&mut self, resource_id: i64) -> Result<ExpressionASTNode, RuntimeErrors> {
+        todo!()
     }
 }

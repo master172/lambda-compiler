@@ -1,7 +1,8 @@
 use crate::{
     parser::definitions::{
-        AtomicASTNode, IotaAbstractionASTNode, OmegaAbstractionASTNode, PhiAbstractionASTNode,
-        PsiAbstractionASTNode, RhoAbstractionASTNode, TauAbstractionASTNode,
+        AtomicASTNode, EpsilonAbstractionASTNode, EtaAbstractionASTNode, IotaAbstractionASTNode,
+        OmegaAbstractionASTNode, PhiAbstractionASTNode, PsiAbstractionASTNode,
+        RhoAbstractionASTNode, TauAbstractionASTNode, XiAbstractionASTNode,
     },
     pretty_printer::definitions::PrettyPrinter,
     runtime::definitions::{InputReducable, PhiValid, RuntimeErrors},
@@ -77,5 +78,32 @@ impl InputReducable for RhoAbstractionASTNode {
         runtime: &mut R,
     ) -> Result<crate::parser::definitions::ExpressionASTNode, RuntimeErrors> {
         runtime.rho(&self.path)
+    }
+}
+
+impl InputReducable for XiAbstractionASTNode {
+    fn input_reduce<R: super::definitions::Runtime>(
+        &self,
+        runtime: &mut R,
+    ) -> Result<crate::parser::definitions::ExpressionASTNode, RuntimeErrors> {
+        runtime.xi(self.resource_id, &self.access_mode, &self.address)
+    }
+}
+
+impl InputReducable for EtaAbstractionASTNode {
+    fn input_reduce<R: super::definitions::Runtime>(
+        &self,
+        runtime: &mut R,
+    ) -> Result<crate::parser::definitions::ExpressionASTNode, RuntimeErrors> {
+        runtime.eta(self.resource_id)
+    }
+}
+
+impl InputReducable for EpsilonAbstractionASTNode {
+    fn input_reduce<R: super::definitions::Runtime>(
+        &self,
+        runtime: &mut R,
+    ) -> Result<crate::parser::definitions::ExpressionASTNode, RuntimeErrors> {
+        runtime.epsilon(self.resource_id)
     }
 }
