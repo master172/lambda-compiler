@@ -1,9 +1,10 @@
 use std::{
     collections::{HashMap, HashSet},
     fmt::{self},
-    fs::{File, OpenOptions},
+    fs::{self, File, OpenOptions},
     io::{self, BufRead, BufReader, Read, Seek, Write},
     net::{TcpListener, TcpStream},
+    path::PathBuf,
     string::FromUtf8Error,
 };
 
@@ -27,9 +28,10 @@ use crate::{
     },
     runtime::{
         definitions::RuntimeErrors::{
-            Comp, FailedAbstractionPrint, FileNotOpen, Fmt, InputError, InvalidResourceId, Io, Lex,
-            Parse, ResourceInUse, ResourceNotFound, Semantics, StringParseFailed,
-            UnknownFileAccessMode, UnknownFileWriteMode, UnknownOpenMode, UnknownStream,
+            Comp, FailedAbstractionPrint, FileAlreadyOpen, FileNotOpen, Fmt, InputError,
+            InvalidResourceId, Io, Lex, Parse, ResourceInUse, ResourceNotFound, Semantics,
+            StringParseFailed, UnknownFileAccessMode, UnknownFileWriteMode, UnknownOpenMode,
+            UnknownStream,
         },
         helpers::{
             false_expression, get_file_access_modes_from_string, get_open_mode_from_string,
@@ -54,6 +56,7 @@ pub enum RuntimeErrors {
     UnknownFileAccessMode(String),
     UnknownFileWriteMode(String),
     FileNotOpen(String),
+    FileAlreadyOpen(String),
     Comp(CompilerErrors),
     ResourceInUse(i64),
     UnknownOpenMode(String),
@@ -103,6 +106,7 @@ impl fmt::Display for RuntimeErrors {
             ResourceNotFound(err) => write!(f, "network resource not found {err}"),
             InvalidResourceId(err) => write!(f, "invalid resource id for tcp accept {err}"),
             StringParseFailed(err) => write!(f, "failed to parse incoming bytes in network: {err}"),
+            FileAlreadyOpen(err) => write!(f, "file already open {err}"),
         }
     }
 }
@@ -142,6 +146,7 @@ pub struct BasicRuntime {
     output_buffers: HashMap<i64, Box<dyn Write>>,
     input_buffers: HashMap<i64, Box<dyn BufRead>>,
     files: HashMap<String, BufReader<File>>,
+    files_in_use: HashSet<PathBuf>,
     resources_in_use: HashSet<i64>,
     listners: HashMap<i64, TcpListener>,
     streams: HashMap<i64, TcpStream>,
@@ -163,6 +168,7 @@ impl BasicRuntime {
             streams: HashMap::new(),
             semantic_store: store,
             files: HashMap::new(),
+            files_in_use: HashSet::new(),
         }
     }
 }
@@ -243,6 +249,10 @@ impl Runtime for BasicRuntime {
 
     fn tau(&mut self, path: &str, access_mode: &str) -> Result<ExpressionASTNode, RuntimeErrors> {
         let access = get_file_access_modes_from_string(access_mode)?;
+        let path_buf = fs::canonicalize(path).map_err(Io)?;
+        if self.files_in_use.contains(&path_buf) {
+            return Err(FileAlreadyOpen(path_buf.display().to_string()));
+        }
         let file = OpenOptions::new()
             .read(access.read)
             .write(access.write)
@@ -258,6 +268,7 @@ impl Runtime for BasicRuntime {
                 return Ok(false_expression());
             }
         };
+        self.files_in_use.insert(path_buf);
         self.files.insert(path.to_string(), BufReader::new(file));
         Ok(true_expression())
     }
@@ -294,7 +305,12 @@ impl Runtime for BasicRuntime {
     }
 
     fn iota(&mut self, path: &str) -> Result<ExpressionASTNode, RuntimeErrors> {
+        let path_buf = fs::canonicalize(path).map_err(Io)?;
+        if !self.files_in_use.contains(&path_buf) {
+            return Err(FileNotOpen(path_buf.display().to_string()));
+        }
         if self.files.remove(path).is_some() {
+            self.files_in_use.remove(&path_buf);
             Ok(true_expression())
         } else {
             Ok(false_expression())
