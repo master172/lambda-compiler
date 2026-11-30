@@ -2,7 +2,9 @@ use crate::{
     parser::definitions::{
         AbstractionASTNode, ApplicationASTNode,
         Atom::{self},
-        AtomicASTNode, ExpressionASTNode, Expressions, IdentifierASTNode,
+        AtomicASTNode, ExpressionASTNode,
+        Expressions::{self},
+        IdentifierASTNode,
     },
     runtime::definitions::{
         LambdaFileAccessModes, OpenMode,

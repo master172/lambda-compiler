@@ -387,3 +387,32 @@ pub fn rename_conflicting_binders_in_atomic(
         ),
     }
 }
+
+pub fn is_input_abstraction(expression: &AtomicASTNode) -> bool {
+    match &expression.atom {
+        Identifier(_) => {
+            return false;
+        }
+        AtomicExpression(expression) => match &expression.expression {
+            PsiAbstraction(_)
+            | TauAbstraction(_)
+            | RhoAbstraction(_)
+            | IotaAbstraction(_)
+            | XiAbstraction(_)
+            | EtaAbstraction(_)
+            | EpsilonAbstraction(_) => {
+                return true;
+            }
+            Abstraction(_) | PhiAbstraction(_) | OmegaAbstraction(_) | DeltaAbstraction(_) => {
+                return false;
+            }
+            Application(application) => {
+                return is_input_abstraction(&application.left)
+                    || application
+                        .right
+                        .iter()
+                        .any(|arguement| is_input_abstraction(arguement));
+            }
+        },
+    }
+}

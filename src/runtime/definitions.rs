@@ -197,7 +197,7 @@ impl Runtime for BasicRuntime {
         }
 
         let input = input.trim_end_matches(['\r', '\n']).to_string();
-
+        let input = format!("{input};");
         // first basic parsing
         let tokens: Vec<Token> = lexer::lex_string(input).map_err(|err| Lex(err))?;
         let mut input_ast: ProgramASTNode = parser::parse(tokens).map_err(|err| Parse(err))?;
