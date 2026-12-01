@@ -18,8 +18,8 @@ use crate::{
     runtime::definitions::{InputReducable, Runtime, RuntimeErrors},
     semantic_analyser::definitions::SemanticTable,
     tree_evaluator::helpers::{
-        NameGenerator, free_variables_atomic, get_free_variables, rename_conflicting_binders,
-        replace_in_expression,
+        NameGenerator, free_variables_atomic, get_free_variables, is_input_abstraction,
+        rename_conflicting_binders, replace_in_expression,
     },
 };
 
@@ -300,7 +300,7 @@ pub fn reduce_application_once<R: Runtime>(
         AtomicExpression(inner) => match &inner.expression {
             Abstraction(abstraction) => {
                 // need to immediately evaluate values of input abstractions or they duplicate
-                /*for arguement in inner_application.right.iter_mut() {
+                for arguement in inner_application.right.iter_mut() {
                     if is_input_abstraction(arguement) {
                         if reduce_atomic_once(
                             arguement,
@@ -312,26 +312,9 @@ pub fn reduce_application_once<R: Runtime>(
                             return Ok(true);
                         }
                     }
-                }*/
-                if inner_application.right.is_empty() {
-                    None
-                } else {
-                    // if it could be reduced we just reduce it and return true
-                    if reduce_atomic_once(
-                        &mut inner_application.right[0],
-                        definitions,
-                        bound_variables,
-                        name_generator,
-                        runtime,
-                    )? {
-                        return Ok(true);
-                    }
-                    abstraction.beta_reduce(
-                        &mut inner_application.right,
-                        definitions,
-                        name_generator,
-                    )
                 }
+
+                abstraction.beta_reduce(&mut inner_application.right, definitions, name_generator)
             }
             PhiAbstraction(abstraction) => {
                 // here we handle the reduction of phi abstractions
