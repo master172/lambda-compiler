@@ -321,14 +321,18 @@ pub fn reduce_application_once<R: Runtime>(
                     None
                 } else {
                     // if it could be reduced we just reduce it and return true
-                    if reduce_atomic_once(
-                        &mut inner_application.right[0],
-                        definitions,
-                        bound_variables,
-                        name_generator,
-                        runtime,
-                    )? {
-                        return Ok(true);
+                    for arguement in inner_application.right.iter_mut() {
+                        if is_input_abstraction(arguement) {
+                            if reduce_atomic_once(
+                                arguement,
+                                definitions,
+                                bound_variables,
+                                name_generator,
+                                runtime,
+                            )? {
+                                return Ok(true);
+                            }
+                        }
                     }
                     // otherwise tell the runtime to do something with it, and then beta reduce it
                     runtime.phi(
@@ -350,14 +354,18 @@ pub fn reduce_application_once<R: Runtime>(
                     None
                 } else {
                     // if it could be reduced we just reduce it and return true
-                    if reduce_atomic_once(
-                        &mut inner_application.right[0],
-                        definitions,
-                        bound_variables,
-                        name_generator,
-                        runtime,
-                    )? {
-                        return Ok(true);
+                    for arguement in inner_application.right.iter_mut() {
+                        if is_input_abstraction(arguement) {
+                            if reduce_atomic_once(
+                                arguement,
+                                definitions,
+                                bound_variables,
+                                name_generator,
+                                runtime,
+                            )? {
+                                return Ok(true);
+                            }
+                        }
                     }
                     // otherwise tell the runtime to do something with it, and then beta reduce it
                     runtime.omega(
@@ -379,14 +387,18 @@ pub fn reduce_application_once<R: Runtime>(
                     None
                 } else {
                     // if it could be reduced we just reduce it and return true
-                    if reduce_atomic_once(
-                        &mut inner_application.right[0],
-                        definitions,
-                        bound_variables,
-                        name_generator,
-                        runtime,
-                    )? {
-                        return Ok(true);
+                    for arguement in inner_application.right.iter_mut() {
+                        if is_input_abstraction(arguement) {
+                            if reduce_atomic_once(
+                                arguement,
+                                definitions,
+                                bound_variables,
+                                name_generator,
+                                runtime,
+                            )? {
+                                return Ok(true);
+                            }
+                        }
                     }
                     // otherwise tell the runtime to do something with it, and then beta reduce it
                     runtime.delta(abstraction.resource_id, &inner_application.right[0])?;
