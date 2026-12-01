@@ -249,10 +249,7 @@ impl Runtime for BasicRuntime {
 
     fn tau(&mut self, path: &str, access_mode: &str) -> Result<ExpressionASTNode, RuntimeErrors> {
         let access = get_file_access_modes_from_string(access_mode)?;
-        let path_buf = fs::canonicalize(path).map_err(Io)?;
-        if self.files_in_use.contains(&path_buf) {
-            return Err(FileAlreadyOpen(path_buf.display().to_string()));
-        }
+
         let file = OpenOptions::new()
             .read(access.read)
             .write(access.write)
@@ -268,6 +265,10 @@ impl Runtime for BasicRuntime {
                 return Ok(false_expression());
             }
         };
+        let path_buf = fs::canonicalize(path).map_err(Io)?;
+        if self.files_in_use.contains(&path_buf) {
+            return Err(FileAlreadyOpen(path_buf.display().to_string()));
+        }
         self.files_in_use.insert(path_buf);
         self.files.insert(path.to_string(), BufReader::new(file));
         Ok(true_expression())
